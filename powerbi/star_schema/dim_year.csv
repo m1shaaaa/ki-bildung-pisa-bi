@@ -1,0 +1,11 @@
+﻿year_key,pisa_cycle_year,era,is_standard_cycle,is_post_covid,is_genai_era
+2000,2000,Frühphase (2000–2009),1,0,0
+2003,2003,Frühphase (2000–2009),1,0,0
+2006,2006,Frühphase (2000–2009),1,0,0
+2009,2009,Frühphase (2000–2009),1,0,0
+2012,2012,Prä-COVID & Prä-KI (2012–2018),1,0,0
+2015,2015,Prä-COVID & Prä-KI (2012–2018),1,0,0
+2017,2017,Prä-COVID & Prä-KI (2012–2018),0,0,0
+2018,2018,Prä-COVID & Prä-KI (2012–2018),1,0,0
+2022,2022,COVID / Prä-GenAI (2022),1,1,0
+2025,2025,Generative-KI-Ära (2025),1,1,1

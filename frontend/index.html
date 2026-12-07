@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KI &amp; Bildung — PISA BI Lab (2000–2028)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="/static/plotly-2.35.2.min.js"></script>
+  <link rel="stylesheet" href="/static/styles.css?v=2.1" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">KI</div>
+        <div>
+          <div class="brand-title">KI &amp; Bildung BI</div>
+          <div class="brand-sub">PISA 2000–2025 · GenAI</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Berichtsseiten">
+        <div class="nav-section-label">BERICHTSSEITEN</div>
+        <button class="nav-item active" data-page="overview">
+          <span class="nav-icon">◈</span>
+          <span>1. Executive Overview</span>
+        </button>
+        <button class="nav-item" data-page="ai">
+          <span class="nav-icon">✦</span>
+          <span>2. KI &amp; Bildung (AI Impact)</span>
+        </button>
+        <button class="nav-item" data-page="theses">
+          <span class="nav-icon">◎</span>
+          <span>3. Thesen-Prüfung (KI×PISA)</span>
+        </button>
+        <button class="nav-item" data-page="drilldown">
+          <span class="nav-icon">⊞</span>
+          <span>4. Drilldown &amp; Vergleich</span>
+        </button>
+        <button class="nav-item" data-page="predictions">
+          <span class="nav-icon">↗</span>
+          <span>5. ML Prediction &amp; What-If</span>
+        </button>
+        <button class="nav-item" data-page="datamodel">
+          <span class="nav-icon">⬡</span>
+          <span>6. Datenmodell &amp; Power BI</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="warehouse-pill">
+          <span class="status-dot"></span>
+          <span>Star Schema · Live-Daten</span>
+        </div>
+        <div class="sidebar-meta" id="sidebarMeta">
+          <div>8 heterogene Datenquellen</div>
+          <div>CSV · JSON-STAT · JSON · XML</div>
+          <div>OECD PISA × Eurostat × Microsoft</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Global Power BI-style Slicer Bar -->
+      <header class="slicer-bar">
+        <div class="slicer-grid">
+          <div class="slicer-item">
+            <label for="slicerYear">PISA-Zyklus</label>
+            <select id="slicerYear"></select>
+          </div>
+          <div class="slicer-item">
+            <label for="slicerSubject">Kompetenzbereich</label>
+            <select id="slicerSubject"></select>
+          </div>
+          <div class="slicer-item">
+            <label for="slicerGender">Geschlecht</label>
+            <select id="slicerGender"></select>
+          </div>
+          <div class="slicer-item">
+            <label for="slicerRegion">Weltregion</label>
+            <select id="slicerRegion"><option value="ALL">Alle Regionen</option></select>
+          </div>
+          <div class="slicer-item">
+            <label for="slicerIncome">Einkommensgruppe</label>
+            <select id="slicerIncome"><option value="ALL">Alle Gruppen</option></select>
+          </div>
+          <div class="slicer-item">
+            <label for="slicerGroup">Ländergruppe</label>
+            <select id="slicerGroup"></select>
+          </div>
+        </div>
+        <div class="slicer-actions">
+          <span class="filter-badge" id="activeFilterBadge" hidden>0 Filter aktiv</span>
+          <button class="btn-reset" id="btnResetFilters" title="Alle Slicer zurücksetzen">↺ Reset</button>
+        </div>
+      </header>
+
+      <div class="notice-banner" id="globalNotice" hidden></div>
+
+      <main class="content">
+        <!-- ============================================================== -->
+        <!-- PAGE 1: EXECUTIVE OVERVIEW                                     -->
+        <!-- ============================================================== -->
+        <section class="page active" id="page-overview">
+          <div class="page-header">
+            <div>
+              <h1>Executive Overview — PISA-Index im Zeitalter der Künstlichen Intelligenz</h1>
+              <p class="page-subtitle">Wie verändert Generative KI die weltweite Bildung? Vergleich der PISA-Zyklen 2000–2025 (Prä-ChatGPT 2022 vs. erste KI-Generation 2025) verknüpft mit KI-Nutzungsdaten.</p>
+            </div>
+            <div class="header-tag" id="overviewContextTag">Zyklus 2025 · Gesamt</div>
+          </div>
+
+          <div class="kpi-grid kpi-5">
+            <div class="kpi-card accent-navy">
+              <div class="kpi-label">Gefilterter Ø PISA-Score</div>
+              <div class="kpi-value" id="kpiAvgScore">—</div>
+              <div class="kpi-foot" id="kpiAvgDelta">Lade Daten…</div>
+            </div>
+            <div class="kpi-card accent-teal">
+              <div class="kpi-label">OECD-Durchschnitt</div>
+              <div class="kpi-value" id="kpiOecdAvg">—</div>
+              <div class="kpi-foot">Offizielle OECD-Benchmark</div>
+            </div>
+            <div class="kpi-card accent-crimson">
+              <div class="kpi-label">Deutschland (DE)</div>
+              <div class="kpi-value" id="kpiDeuScore">—</div>
+              <div class="kpi-foot" id="kpiDeuMeta">—</div>
+            </div>
+            <div class="kpi-card accent-amber">
+              <div class="kpi-label">Spitzenreiter im Filter</div>
+              <div class="kpi-value" id="kpiTopScore">—</div>
+              <div class="kpi-foot" id="kpiTopCountry">—</div>
+            </div>
+            <div class="kpi-card accent-slate">
+              <div class="kpi-label">Länder im Slicer</div>
+              <div class="kpi-value" id="kpiCount">—</div>
+              <div class="kpi-foot">Mit validierten PISA-Daten</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Globale Verteilung der PISA-Leistungen (inkl. KI-Kontext im Hover)</h2>
+                <span class="card-sub">Klick auf ein Land fügt es direkt zum Ländervergleich hinzu · Hover zeigt PISA-Veränderung 2022→2025 &amp; GenAI-Adoption</span>
+              </div>
+              <span class="pill" id="mapLegendHint">OECD-Skala (Ø ≈ 500)</span>
+            </div>
+            <div id="chartWorldMap" class="chart-box chart-tall"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 id="rankingTitle">Top 15 Länder im Ranking</h2>
+                  <span class="card-sub">Deutschland rot hervorgehoben · Gestrichelte Linie = OECD-Schnitt</span>
+                </div>
+                <div class="segmented" id="rankingToggle">
+                  <button class="seg-btn active" data-mode="top">Top 15</button>
+                  <button class="seg-btn" data-mode="bottom">Bottom 12</button>
+                </div>
+              </div>
+              <div id="chartRanking" class="chart-box chart-med"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Langfristige Entwicklung (2000–2025) — COVID vs. GenAI-Ära</h2>
+                  <span class="card-sub">Schattiert: COVID-Phase (2020–2022) &amp; erste Generative-KI-Ära (ab Nov. 2022 → PISA 2025)</span>
+                </div>
+              </div>
+              <div id="chartTrend" class="chart-box chart-med"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- PAGE 2: KI & BILDUNG — DEEP DIVE (NEW!)                        -->
+        <!-- ============================================================== -->
+        <section class="page" id="page-ai">
+          <div class="page-header">
+            <div>
+              <h1>KI &amp; Bildung — Wie Generative KI Schulen, Lernende &amp; Kompetenzen verändert</h1>
+              <p class="page-subtitle">Empirische Integration aus Eurostat 2025 (<code>isoc_ai_iaiu</code>: GenAI in formaler Bildung), Microsoft AI Diffusion Report H2 2025 (147 Länder) &amp; Stanford/CSET KI-Forschung.</p>
+            </div>
+            <div class="header-tag" id="aiContextTag">GenAI-Ära 2025 · 3 KI-Quellen</div>
+          </div>
+
+          <!-- 5 AI-in-Education KPIs -->
+          <div class="kpi-grid kpi-5">
+            <div class="kpi-card accent-teal">
+              <div class="kpi-label">Globale GenAI-Adoption Ø</div>
+              <div class="kpi-value" id="kpiAiGlobal">—</div>
+              <div class="kpi-foot" id="kpiAiGlobalSub">Microsoft AI Diffusion H2 2025</div>
+            </div>
+            <div class="kpi-card accent-navy">
+              <div class="kpi-label">Lernende mit GenAI (EU)</div>
+              <div class="kpi-value" id="kpiAiStudAny">—</div>
+              <div class="kpi-foot">Eurostat 2025 · Schüler/Studierende</div>
+            </div>
+            <div class="kpi-card accent-amber">
+              <div class="kpi-label">Formale Bildung (EU Ø)</div>
+              <div class="kpi-value" id="kpiAiStudEdu">—</div>
+              <div class="kpi-foot">GenAI offiziell im Unterricht/Studium</div>
+            </div>
+            <div class="kpi-card accent-crimson">
+              <div class="kpi-label">Deutschland: Formale KI</div>
+              <div class="kpi-value" id="kpiAiDeuEdu">—</div>
+              <div class="kpi-foot" id="kpiAiDeuSub">Schlusslicht in Europa · Schatten-KI</div>
+            </div>
+            <div class="kpi-card accent-slate">
+              <div class="kpi-label">KI-Bildungsgraben (EU)</div>
+              <div class="kpi-value" id="kpiAiDivide">—</div>
+              <div class="kpi-foot">Hoch- vs. Niedriggebildete (25–54 J.)</div>
+            </div>
+          </div>
+
+          <!-- Global AI Map with 3 Switchable Metrics -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 id="aiMapTitle">Weltkarte: Globale Generative-KI-Adoption (Microsoft H2 2025)</h2>
+                <span class="card-sub">Umschaltbar zwischen GenAI-Verbreitung (%), KI-Forschungsintensität (Stanford/CSET) und PISA-Veränderung in der GenAI-Ära (2022 → 2025)</span>
+              </div>
+              <div class="segmented" id="aiMapToggle">
+                <button class="seg-btn active" data-mode="adoption">GenAI-Adoption (%)</button>
+                <button class="seg-btn" data-mode="pubs">KI-Forschung / Mio.</button>
+                <button class="seg-btn" data-mode="delta22">Δ PISA 2022→2025</button>
+              </div>
+            </div>
+            <div id="chartAiMap" class="chart-box chart-tall"></div>
+          </div>
+
+          <!-- Shadow-AI Gap in Europe + AI Education Divide -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>„Schatten-KI“ in Europas Bildung (Eurostat 2025)</h2>
+                  <span class="card-sub">Lernende mit GenAI gesamt vs. Nutzung für formale Bildung — Deutschland mit +35,7 PP größter Lücke Europas!</span>
+                </div>
+                <span class="pill">Eurostat isoc_ai_iaiu</span>
+              </div>
+              <div id="chartShadowAi" class="chart-box chart-tall"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Der Neue KI-Bildungsgraben (Hoch vs. Niedrig)</h2>
+                  <span class="card-sub">Anteil GenAI-Nutzender (25–54 J.) nach formalem Bildungsabschluss — Kluft im Schnitt +41,7 Prozentpunkte</span>
+                </div>
+                <div class="segmented" id="aiDivideToggle">
+                  <button class="seg-btn active" data-mode="edu">Bildungsniveau</button>
+                  <button class="seg-btn" data-mode="gen">Generationen</button>
+                </div>
+              </div>
+              <div id="chartAiDivide" class="chart-box chart-tall"></div>
+            </div>
+          </div>
+
+          <!-- 4-Quadrant AI Ecosystem vs PISA Matrix -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>KI-Ökosystem × Bildungserfolg: 4-Quadranten-Matrix (PISA 2025)</h2>
+                <span class="card-sub">X = Globale GenAI-Adoption (%) · Y = PISA 2025 Score · Farbe = PISA-Trend in der GenAI-Ära (2022→2025) · Blasengröße = KI-Publikationen/Mio.</span>
+              </div>
+              <span class="pill">Grün = Gewinn 2022→25 · Rot = Verlust</span>
+            </div>
+            <div id="chartAiMatrix" class="chart-box chart-tall"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- PAGE 3: THESEN-PRÜFUNG (KI x PISA)                             -->
+        <!-- ============================================================== -->
+        <section class="page" id="page-theses">
+          <div class="page-header">
+            <div>
+              <h1>Thesen-Prüfung — Empirische Verifizierung &amp; Falsifizierung (KI × Bildung)</h1>
+              <p class="page-subtitle">Alle statistischen Kennzahlen (Pearson r, Spearman ρ, R², p-Werte) werden live auf Basis der aktiven BI-Slicer berechnet.</p>
+            </div>
+            <div class="header-tag" id="thesesContextTag">Zyklus 2025 · Gesamt</div>
+          </div>
+
+          <div class="thesis-banner">
+            <div class="thesis-banner-left">
+              <div class="thesis-eyebrow">ÜBERPRÜFBARE MASTER-LEITTHESE (KI &amp; BILDUNG)</div>
+              <blockquote id="masterThesisText">Lade Leitthese…</blockquote>
+            </div>
+            <div class="thesis-banner-right">
+              <div class="verdict-summary-title">Empirisches Gesamturteil</div>
+              <div class="verdict-pills" id="masterVerdictPills"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- H1 -->
+            <div class="card thesis-card">
+              <div class="thesis-card-head">
+                <div>
+                  <span class="h-tag">THESE H1 · GEN-AI-ÄRA (2022→2025)</span>
+                  <h2 id="h1Title">—</h2>
+                </div>
+                <div class="h4-head-right">
+                  <div class="segmented" id="h1Toggle">
+                    <button class="seg-btn active" data-mode="eu">Europa (Lernende)</button>
+                    <button class="seg-btn" data-mode="global">Global</button>
+                  </div>
+                  <span class="verdict-badge" id="h1Verdict">—</span>
+                </div>
+              </div>
+              <p class="thesis-claim" id="h1Claim">—</p>
+              <div class="stat-strip" id="h1Stats"></div>
+              <div id="chartH1" class="chart-box chart-sm"></div>
+              <div class="thesis-finding" id="h1Summary">—</div>
+            </div>
+
+            <!-- H2 -->
+            <div class="card thesis-card">
+              <div class="thesis-card-head">
+                <div>
+                  <span class="h-tag">THESE H2 · KI-ÖKOSYSTEM</span>
+                  <h2 id="h2Title">—</h2>
+                </div>
+                <div class="h4-head-right">
+                  <div class="segmented" id="h2Toggle">
+                    <button class="seg-btn active" data-mode="pubs">KI-Forschung</button>
+                    <button class="seg-btn" data-mode="adoption">GenAI-Adoption</button>
+                  </div>
+                  <span class="verdict-badge" id="h2Verdict">—</span>
+                </div>
+              </div>
+              <p class="thesis-claim" id="h2Claim">—</p>
+              <div class="stat-strip" id="h2Stats"></div>
+              <div id="chartH2" class="chart-box chart-sm"></div>
+              <div class="thesis-finding" id="h2Summary">—</div>
+            </div>
+
+            <!-- H3 -->
+            <div class="card thesis-card">
+              <div class="thesis-card-head">
+                <div>
+                  <span class="h-tag">THESE H3 · SOZIALE UNGLEICHHEIT &amp; SCHULE</span>
+                  <h2 id="h3Title">—</h2>
+                </div>
+                <div class="h4-head-right">
+                  <div class="segmented" id="h3Toggle">
+                    <button class="seg-btn active" data-mode="shadow">Schatten-KI</button>
+                    <button class="seg-btn" data-mode="divide">Bildungsgraben</button>
+                  </div>
+                  <span class="verdict-badge" id="h3Verdict">—</span>
+                </div>
+              </div>
+              <p class="thesis-claim" id="h3Claim">—</p>
+              <div class="stat-strip" id="h3Stats"></div>
+              <div id="chartH3" class="chart-box chart-sm"></div>
+              <div class="thesis-finding" id="h3Summary">—</div>
+            </div>
+
+            <!-- H4 -->
+            <div class="card thesis-card">
+              <div class="thesis-card-head">
+                <div>
+                  <span class="h-tag">THESE H4 · BUDGET VS. STRUKTUR</span>
+                  <h2 id="h4Title">—</h2>
+                </div>
+                <div class="h4-head-right">
+                  <div class="segmented" id="h4Toggle">
+                    <button class="seg-btn active" data-mode="edu">Budget (% BIP)</button>
+                    <button class="seg-btn" data-mode="gdp">BIP Log-Kurve</button>
+                  </div>
+                  <span class="verdict-badge" id="h4Verdict">—</span>
+                </div>
+              </div>
+              <p class="thesis-claim" id="h4Claim">—</p>
+              <div class="stat-strip" id="h4Stats"></div>
+              <div id="chartH4" class="chart-box chart-sm"></div>
+              <div class="thesis-finding" id="h4Summary">—</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- PAGE 4: DRILLDOWN & LÄNDERVERGLEICH                            -->
+        <!-- ============================================================== -->
+        <section class="page" id="page-drilldown">
+          <div class="page-header">
+            <div>
+              <h1>Hierarchie-Drilldown &amp; Ländervergleich (PISA × KI)</h1>
+              <p class="page-subtitle">Interaktiver Drilldown (Welt → Region → Land) sowie direkter Multi-Länder-Benchmark inklusive KI-Adoption, formaler KI-Bildung &amp; Schatten-KI-Lücke.</p>
+            </div>
+            <div class="breadcrumb" id="drillBreadcrumb"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Hierarchischer Drilldown (Treemap)</h2>
+                  <span class="card-sub">Klick auf eine Region filtert automatisch in diese Region hinein</span>
+                </div>
+              </div>
+              <div id="chartTreemap" class="chart-box chart-med"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Leistungsverteilung nach Weltregion (Boxplot)</h2>
+                  <span class="card-sub">Streuung, Median &amp; Ausreißer im ausgewählten Zyklus</span>
+                </div>
+              </div>
+              <div id="chartBoxplot" class="chart-box chart-med"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Multi-Länder Benchmark-Studio (DACH vs. KI-Vorreiter)</h2>
+                <span class="card-sub">Bis zu 8 Länder direkt im Zeitverlauf, Fachprofil, KI-Bildungskennzahlen &amp; 2028-Prognose vergleichen</span>
+              </div>
+              <div class="compare-picker">
+                <select id="compareAddSelect"></select>
+                <button class="btn-primary-sm" id="btnAddCompare">+ Hinzufügen</button>
+              </div>
+            </div>
+            <div class="chip-bar" id="compareChips"></div>
+
+            <div class="grid-2 mt-16">
+              <div>
+                <h3 class="sub-heading">Zeitreihen-Verlauf (2000–2025)</h3>
+                <div id="chartCompareTrend" class="chart-box chart-sm"></div>
+              </div>
+              <div>
+                <h3 class="sub-heading">Fachprofil &amp; Stärken (Aktuellster Zyklus)</h3>
+                <div id="chartCompareProfile" class="chart-box chart-sm"></div>
+              </div>
+            </div>
+
+            <div class="table-wrap mt-16">
+              <table class="data-table" id="compareTable">
+                <thead>
+                  <tr>
+                    <th>Land</th>
+                    <th>Gesamt</th>
+                    <th>Mathe</th>
+                    <th>Lesen</th>
+                    <th>NaWi</th>
+                    <th>Δ 22→25 (KI)</th>
+                    <th>GenAI Global</th>
+                    <th>Formale KI (EU)</th>
+                    <th>Schatten-KI</th>
+                    <th>KI-Pubs/Mio.</th>
+                    <th>HDI</th>
+                    <th>Prognose 2028</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Detailtabelle — Alle Länder im aktiven Slicer</h2>
+                <span class="card-sub">Durchsuchbare Detailansicht inkl. GenAI-Adoption, formaler KI-Nutzung &amp; Makro-Kennzahlen</span>
+              </div>
+              <input type="search" id="countrySearchInput" class="search-input" placeholder="Land oder Region suchen…" />
+            </div>
+            <div class="table-wrap table-scroll">
+              <table class="data-table" id="drillCountryTable">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Land</th>
+                    <th>Region</th>
+                    <th>OECD</th>
+                    <th>Score</th>
+                    <th>Δ 22→25</th>
+                    <th>GenAI (%)</th>
+                    <th>Formale KI (%)</th>
+                    <th>Schatten-KI</th>
+                    <th>KI-Pubs/Mio.</th>
+                    <th>BIP/Kopf ($)</th>
+                    <th>HDI</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- PAGE 5: ML PREDICTION & WHAT-IF SIMULATOR                      -->
+        <!-- ============================================================== -->
+        <section class="page" id="page-predictions">
+          <div class="page-header">
+            <div>
+              <h1>Machine Learning Prediction &amp; What-If Policy/KI-Simulator</h1>
+              <p class="page-subtitle">5-Fold GroupKFold-Benchmark inkl. KI-Ökosystem-Features, Walk-Forward-Prognose für PISA 2028 (90%-KI) und Live-Szenario-Simulator.</p>
+            </div>
+            <div class="header-tag" id="predContextTag">Scikit-Learn · Prognose 2028</div>
+          </div>
+
+          <div class="kpi-grid kpi-4">
+            <div class="kpi-card accent-navy">
+              <div class="kpi-label">Bestes Strukturmodell (GroupKFold)</div>
+              <div class="kpi-value" id="mlBestModel">—</div>
+              <div class="kpi-foot" id="mlBestR2">—</div>
+            </div>
+            <div class="kpi-card accent-teal">
+              <div class="kpi-label">Walk-Forward Güte 2025 (R²)</div>
+              <div class="kpi-value" id="mlWfR2">—</div>
+              <div class="kpi-foot" id="mlWfErr">Train ≤ 2022 → Test Ist-2025</div>
+            </div>
+            <div class="kpi-card accent-crimson">
+              <div class="kpi-label">Stärkster KI-Treiber im ML</div>
+              <div class="kpi-value" id="mlTopAiFeature">—</div>
+              <div class="kpi-foot" id="mlTopAiSub">KI-Forschungsintensität (Rang #3 gesamt)</div>
+            </div>
+            <div class="kpi-card accent-amber">
+              <div class="kpi-label">Prognostizierte Länder (2028)</div>
+              <div class="kpi-value" id="mlForecastCount">—</div>
+              <div class="kpi-foot">Ensemble (Ridge + GBR inkl. KI) · 90%-KI</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Permutation Feature Importance &amp; Modellvergleich</h2>
+                  <span class="card-sub">KI-Forschungsintensität (12 %) zählt zu den Top-3-Treibern — reine Bildungsausgaben (% BIP) nur 0,7 %!</span>
+                </div>
+              </div>
+              <div id="chartFeatureImportance" class="chart-box chart-sm"></div>
+              <div class="table-wrap mt-12">
+                <table class="data-table compact" id="mlBenchmarkTable">
+                  <thead>
+                    <tr>
+                      <th>Modell (5-Fold GroupKFold)</th>
+                      <th>CV R²</th>
+                      <th>CV RMSE (Pkt.)</th>
+                      <th>CV MAE (Pkt.)</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>System-Effizienz-Residuum (Ist 2025 vs. ML-Erwartung)</h2>
+                  <span class="card-sub">Welche Bildungssysteme über- oder unterperformen gegenüber ihrer Wohlstands- &amp; KI-Ausstattung?</span>
+                </div>
+              </div>
+              <div id="chartEfficiency" class="chart-box chart-med"></div>
+            </div>
+          </div>
+
+          <div class="grid-2-wide-left">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>PISA 2028 Prognose inkl. 90%-Konfidenzintervall</h2>
+                  <span class="card-sub">Historischer Ist-Verlauf + Out-of-Time Validierung 2025 + Ensemble-Prognose 2028</span>
+                </div>
+                <div class="inline-picker">
+                  <label for="forecastCountrySelect">Fokus-Land:</label>
+                  <select id="forecastCountrySelect"></select>
+                </div>
+              </div>
+              <div id="chartForecastCone" class="chart-box chart-med"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Prognose-Dynamik 2025 → 2028</h2>
+                  <span class="card-sub">Größte erwartete Zuwächse &amp; Rückgänge im Filter</span>
+                </div>
+                <div class="segmented" id="forecastListToggle">
+                  <button class="seg-btn active" data-mode="risers">Aufsteiger</button>
+                  <button class="seg-btn" data-mode="fallers">Absteiger</button>
+                  <button class="seg-btn" data-mode="top">Top 2028</button>
+                </div>
+              </div>
+              <div class="table-wrap table-scroll-sm">
+                <table class="data-table compact" id="forecastRankTable">
+                  <thead>
+                    <tr>
+                      <th>Land</th>
+                      <th>Ist</th>
+                      <th>2028</th>
+                      <th>Δ</th>
+                      <th>90%-KI</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive What-If Policy & AI Simulator -->
+          <div class="card simulator-card">
+            <div class="card-head">
+              <div>
+                <h2>Interaktiver „What-If“ Policy- &amp; KI-Simulator (Live ML-Inferenz)</h2>
+                <span class="card-sub">Simuliere Veränderungen bei GenAI-Adoption, KI-Forschungsintensität, HDI, BIP, Budget &amp; Ungleichheit in Echtzeit</span>
+              </div>
+              <div class="inline-picker">
+                <label for="simCountrySelect">Referenzland:</label>
+                <select id="simCountrySelect"></select>
+                <button class="btn-reset" id="btnSimReset">↺ Baseline</button>
+              </div>
+            </div>
+
+            <div class="simulator-layout">
+              <div class="sim-sliders">
+                <div class="slider-group">
+                  <div class="slider-top">
+                    <label for="slAiAdopt">✦ Globale GenAI-Adoption (%)</label>
+                    <span class="slider-val" id="valAiAdopt">—</span>
+                  </div>
+                  <input type="range" id="slAiAdopt" min="5" max="75" step="1" />
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-top">
+                    <label for="slAiPubs">✦ KI-Forschung (Publikationen / Mio.)</label>
+                    <span class="slider-val" id="valAiPubs">—</span>
+                  </div>
+                  <input type="range" id="slAiPubs" min="5" max="750" step="5" />
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-top">
+                    <label for="slHdi">Human Development Index (HDI)</label>
+                    <span class="slider-val" id="valHdi">—</span>
+                  </div>
+                  <input type="range" id="slHdi" min="0.50" max="0.98" step="0.005" />
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-top">
+                    <label for="slGdp">BIP pro Kopf (PPP $)</label>
+                    <span class="slider-val" id="valGdp">—</span>
+                  </div>
+                  <input type="range" id="slGdp" min="5000" max="140000" step="1000" />
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-top">
+                    <label for="slGini">Einkommensungleichheit (Gini)</label>
+                    <span class="slider-val" id="valGini">—</span>
+                  </div>
+                  <input type="range" id="slGini" min="22" max="58" step="0.5" />
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-top">
+                    <label for="slEdu">Bildungsausgaben (% BIP)</label>
+                    <span class="slider-val" id="valEdu">—</span>
+                  </div>
+                  <input type="range" id="slEdu" min="1.5" max="9.5" step="0.1" />
+                </div>
+              </div>
+
+              <div class="sim-output">
+                <div class="sim-output-eyebrow">LIVE ML-SIMULATION (<span id="simCountryLabel">Deutschland</span>)</div>
+                <div class="sim-big-score">
+                  <span id="simScoreVal">—</span>
+                  <span class="sim-delta" id="simDeltaBadge">±0,0 Pkt.</span>
+                </div>
+                <div class="sim-metrics-grid">
+                  <div class="sim-mini">
+                    <span>Ist-Basis (2025)</span>
+                    <strong id="simBaseActual">—</strong>
+                  </div>
+                  <div class="sim-mini">
+                    <span>Geschätzter Weltrang</span>
+                    <strong id="simRankChange">—</strong>
+                  </div>
+                  <div class="sim-mini">
+                    <span>Struktur-Erwartung (ML)</span>
+                    <strong id="simStructPred">—</strong>
+                  </div>
+                  <div class="sim-mini">
+                    <span>System-Effizienz-Residuum</span>
+                    <strong id="simResidual">—</strong>
+                  </div>
+                </div>
+                <p class="sim-hint">
+                  Methodik: Counterfactual-Shift auf Basis des regularisierten Ridge-Strukturmodells inkl. KI-Ökosystem-Features
+                  für stetige Sensitivitätsanalysen ohne Baum-Stufenartefakte.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- PAGE 6: DATENMODELL (STAR SCHEMA), ETL & POWER BI              -->
+        <!-- ============================================================== -->
+        <section class="page" id="page-datamodel">
+          <div class="page-header">
+            <div>
+              <h1>Datenmodell (Star Schema), ETL-Audit &amp; Power BI Integration</h1>
+              <p class="page-subtitle">Vollständige Dokumentation aller 8 heterogenen Datenquellen (inkl. Eurostat JSON-STAT 2.0 &amp; Microsoft AI JSON), DQ-Prüfungen und Power-BI-Exports.</p>
+            </div>
+            <div class="header-tag">Star Schema · Power BI Ready</div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Dimensionales Datenmodell (Star Schema inkl. fact_ai_education)</h2>
+                <span class="card-sub">Klick auf eine Tabelle im Diagramm öffnet die Live-Vorschau im Data Warehouse Explorer unten</span>
+              </div>
+              <span class="pill">3 Dimensionen · 5 Fakten · 1:* Kardinalität</span>
+            </div>
+            <div class="erd-container">
+              <svg viewBox="0 0 1100 445" class="erd-svg" role="img" aria-label="Star Schema Datenmodell">
+                <defs>
+                  <marker id="arrowMany" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                  </marker>
+                </defs>
+                <!-- dim_country -> all 5 facts -->
+                <path d="M 195 160 C 260 160, 290 75, 345 75" class="erd-line" marker-end="url(#arrowMany)" />
+                <path d="M 195 185 C 260 185, 290 205, 345 205" class="erd-line erd-line-dashed" marker-end="url(#arrowMany)" />
+                <path d="M 195 210 C 260 210, 290 340, 345 340" class="erd-line" marker-end="url(#arrowMany)" />
+                <path d="M 195 145 C 400 8, 630 8, 685 100" class="erd-line erd-line-dashed" marker-end="url(#arrowMany)" />
+                <path d="M 195 235 C 330 432, 620 432, 685 335" class="erd-line" marker-end="url(#arrowMany)" />
+
+                <!-- dim_year -> fact_pisa & fact_macro -->
+                <path d="M 900 105 C 830 105, 680 75, 615 75" class="erd-line" marker-end="url(#arrowMany)" />
+                <path d="M 900 130 C 850 220, 720 340, 615 340" class="erd-line" marker-end="url(#arrowMany)" />
+
+                <!-- dim_subject -> fact_pisa & fact_predictions -->
+                <path d="M 900 285 C 790 285, 675 95, 615 95" class="erd-line" marker-end="url(#arrowMany)" />
+                <path d="M 900 300 C 865 260, 865 225, 865 215" class="erd-line" marker-end="url(#arrowMany)" />
+
+                <text x="272" y="88" class="erd-card-lbl">1 : *</text>
+                <text x="272" y="200" class="erd-card-lbl">1 : 1</text>
+                <text x="272" y="330" class="erd-card-lbl">1 : *</text>
+
+                <!-- DIM: dim_country -->
+                <g class="erd-node dim-node" data-table="dim_country" transform="translate(20, 115)">
+                  <rect width="175" height="145" rx="10" />
+                  <rect width="175" height="32" rx="10" class="erd-head dim-head" />
+                  <text x="12" y="21" class="erd-title">dim_country (DIM)</text>
+                  <text x="12" y="52" class="erd-col erd-pk">PK country_key / iso3</text>
+                  <text x="12" y="70" class="erd-col">country_name_de</text>
+                  <text x="12" y="88" class="erd-col">region_de / income_level</text>
+                  <text x="12" y="106" class="erd-col">is_oecd · is_eu · is_dach</text>
+                  <text x="12" y="124" class="erd-col">latitude / longitude (XML)</text>
+                </g>
+
+                <!-- FACT: fact_pisa_scores -->
+                <g class="erd-node fact-node" data-table="fact_pisa_scores" transform="translate(345, 22)">
+                  <rect width="270" height="122" rx="10" />
+                  <rect width="270" height="32" rx="10" class="erd-head fact-head" />
+                  <text x="12" y="21" class="erd-title">fact_pisa_scores (FACT)</text>
+                  <text x="12" y="52" class="erd-col erd-fk">FK country_key, year_key, subject_key</text>
+                  <text x="12" y="70" class="erd-col">score_both · score_boys · score_girls</text>
+                  <text x="12" y="88" class="erd-col">delta_vs_2022 (GenAI-Ära!) · delta_2018</text>
+                  <text x="12" y="108" class="erd-col erd-meta">2.127 Zeilen · OECD PISA CSV</text>
+                </g>
+
+                <!-- FACT: fact_ai_education (NEW!) -->
+                <g class="erd-node ml-node" data-table="fact_ai_education" transform="translate(345, 158)">
+                  <rect width="270" height="124" rx="10" />
+                  <rect width="270" height="32" rx="10" class="erd-head ml-head" />
+                  <text x="12" y="21" class="erd-title">fact_ai_education (KI-FACT)</text>
+                  <text x="12" y="52" class="erd-col erd-fk">FK country_key (1:1)</text>
+                  <text x="12" y="70" class="erd-col">ai_adoption_pct · ai_workforce_pct</text>
+                  <text x="12" y="88" class="erd-col">eu_stud_ai_edu · shadow_ai_gap_pp</text>
+                  <text x="12" y="106" class="erd-col erd-meta">ai_education_divide_pp · ai_pubs_per_mio</text>
+                </g>
+
+                <!-- FACT: fact_macro_indicators -->
+                <g class="erd-node fact-node" data-table="fact_macro_indicators" transform="translate(345, 296)">
+                  <rect width="270" height="114" rx="10" />
+                  <rect width="270" height="32" rx="10" class="erd-head fact-head" />
+                  <text x="12" y="21" class="erd-title">fact_macro_indicators (FACT)</text>
+                  <text x="12" y="52" class="erd-col erd-fk">FK country_key, year_key</text>
+                  <text x="12" y="70" class="erd-col">gdp_per_capita_ppp · edu_exp_pct_gdp</text>
+                  <text x="12" y="88" class="erd-col">hdi · gini_index · internet_users_pct</text>
+                  <text x="12" y="104" class="erd-col erd-meta">576 Zeilen · World Bank JSON + UNDP</text>
+                </g>
+
+                <!-- FACT: fact_predictions -->
+                <g class="erd-node ml-node" data-table="fact_predictions" transform="translate(680, 96)">
+                  <rect width="190" height="118" rx="10" />
+                  <rect width="190" height="32" rx="10" class="erd-head ml-head" />
+                  <text x="12" y="21" class="erd-title">fact_predictions (ML)</text>
+                  <text x="12" y="52" class="erd-col erd-fk">FK country_key, subject_key</text>
+                  <text x="12" y="70" class="erd-col">predicted_2028</text>
+                  <text x="12" y="88" class="erd-col">ci_low_2028 · ci_high_2028</text>
+                  <text x="12" y="104" class="erd-col erd-meta">360 Zeilen · Scikit-Learn</text>
+                </g>
+
+                <!-- FACT: fact_covid_closures -->
+                <g class="erd-node fact-node" data-table="fact_covid_closures" transform="translate(680, 296)">
+                  <rect width="190" height="98" rx="10" />
+                  <rect width="190" height="32" rx="10" class="erd-head fact-head" />
+                  <text x="12" y="21" class="erd-title">fact_covid_closures</text>
+                  <text x="12" y="52" class="erd-col erd-fk">FK country_key (1:1)</text>
+                  <text x="12" y="70" class="erd-col">weeks_full_closure</text>
+                  <text x="12" y="86" class="erd-col erd-meta">93 Länder · OxCGRT</text>
+                </g>
+
+                <!-- DIM: dim_year -->
+                <g class="erd-node dim-node" data-table="dim_year" transform="translate(900, 45)">
+                  <rect width="180" height="122" rx="10" />
+                  <rect width="180" height="32" rx="10" class="erd-head dim-head" />
+                  <text x="12" y="21" class="erd-title">dim_year (DIM)</text>
+                  <text x="12" y="52" class="erd-col erd-pk">PK year_key</text>
+                  <text x="12" y="70" class="erd-col">pisa_cycle_year (2000–25)</text>
+                  <text x="12" y="88" class="erd-col">era · is_genai_era</text>
+                  <text x="12" y="106" class="erd-col">is_post_covid</text>
+                </g>
+
+                <!-- DIM: dim_subject -->
+                <g class="erd-node dim-node" data-table="dim_subject" transform="translate(900, 240)">
+                  <rect width="180" height="112" rx="10" />
+                  <rect width="180" height="32" rx="10" class="erd-head dim-head" />
+                  <text x="12" y="21" class="erd-title">dim_subject (DIM)</text>
+                  <text x="12" y="52" class="erd-col erd-pk">PK subject_key</text>
+                  <text x="12" y="70" class="erd-col">COMP · MATH · READ · SCIE</text>
+                  <text x="12" y="88" class="erd-col">subject_name_de</text>
+                  <text x="12" y="104" class="erd-col">oecd_baseline (500)</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Heterogene Datenquellen (Extract)</h2>
+                  <span class="card-sub">Anforderung: mind. 3 heterogene Quellen — erfüllt mit 8 Quellen über CSV, JSON-STAT 2.0, REST JSON &amp; REST XML</span>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table compact" id="sourcesTable">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Datenquelle</th>
+                      <th>Format</th>
+                      <th>Granularität</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Automatisierter ETL-Datenqualitäts-Audit</h2>
+                  <span class="card-sub">Validierungsregeln aus etl/transform.py &amp; data/warehouse/etl_audit.json</span>
+                </div>
+              </div>
+              <div class="dq-list" id="dqAuditList"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Live Data Warehouse Explorer (SQLite Star Schema)</h2>
+                <span class="card-sub" id="explorerTableMeta">Wähle eine Tabelle aus dem Star Schema zur Vorschau oder zum Power-BI-Export</span>
+              </div>
+              <div class="explorer-controls">
+                <select id="explorerTableSelect"></select>
+                <a id="btnExportCsv" class="btn-primary-sm" href="/api/export/fact_ai_education.csv" download>⬇ CSV für Power BI</a>
+              </div>
+            </div>
+            <div class="table-wrap table-scroll-sm">
+              <table class="data-table compact" id="explorerPreviewTable">
+                <thead></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Power BI Desktop Integration — Fertige DAX-Measures (inkl. KI-KPIs)</h2>
+                <span class="card-sub">Alle bereinigten Star-Schema-CSVs liegen in powerbi/star_schema/ — DAX-Measures direkt kopierbar</span>
+              </div>
+              <div class="explorer-controls">
+                <button class="btn-reset" id="btnCopyDax">📋 DAX kopieren</button>
+                <a class="btn-primary-sm" href="/api/export/dax_measures.dax" download>⬇ .dax herunterladen</a>
+              </div>
+            </div>
+            <pre class="code-box" id="daxCodeBox">Lade DAX Measures…</pre>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=2.1"></script>
+</body>
+</html>

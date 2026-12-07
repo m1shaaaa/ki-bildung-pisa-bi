@@ -1,0 +1,97 @@
+﻿country_key,iso3,iso2,country_name,region,income_level,capital,longitude,latitude,country_name_de,region_de,income_level_de,is_oecd,is_eu,is_dach
+1,ALB,AL,Albania,Europe & Central Asia,Upper middle income,Tirane,19.8172,41.3317,Albanien,Europa & Zentralasien,Oberes mittleres Einkommen,0,0,0
+2,DZA,DZ,Algeria,Middle East & North Africa,Upper middle income,Algiers,3.05097,36.7397,Algeria,Naher Osten & Nordafrika,Oberes mittleres Einkommen,0,0,0
+3,ARG,AR,Argentina,Latin America & Caribbean,Upper middle income,Buenos Aires,-58.4173,-34.6118,Argentinien,Lateinamerika & Karibik,Oberes mittleres Einkommen,0,0,0
+4,ARM,AM,Armenia,Europe & Central Asia,Upper middle income,Yerevan,44.509,40.1596,Armenia,Europa & Zentralasien,Oberes mittleres Einkommen,0,0,0
+5,AUS,AU,Australia,East Asia & Pacific,High income,Canberra,149.129,-35.282,Australien,Ostasien & Pazifik,Hohes Einkommen,1,0,0
+6,AUT,AT,Austria,Europe & Central Asia,High income,Vienna,16.3798,48.2201,Österreich,Europa & Zentralasien,Hohes Einkommen,1,1,1
+7,AZE,AZ,Azerbaijan,Europe & Central Asia,Upper middle income,Baku,49.8932,40.3834,Azerbaijan,Europa & Zentralasien,Oberes mittleres Einkommen,0,0,0
+8,BLR,BY,Belarus,Europe & Central Asia,Upper middle income,Minsk,27.5766,53.9678,Belarus,Europa & Zentralasien,Oberes mittleres Einkommen,0,0,0
+9,BEL,BE,Belgium,Europe & Central Asia,High income,Brussels,4.36761,50.8371,Belgien,Europa & Zentralasien,Hohes Einkommen,1,1,0
+10,BIH,BA,Bosnia and Herzegovina,Europe & Central Asia,Upper middle income,Sarajevo,18.4214,43.8607,Bosnien & Herz.,Europa & Zentralasien,Oberes mittleres Einkommen,0,0,0
+11,BRA,BR,Brazil,Latin America & Caribbean,Upper middle income,Brasilia,-47.9292,-15.7801,Brasilien,Lateinamerika & Karibik,Oberes mittleres Einkommen,0,0,0
+12,BRN,BN,Brunei Darussalam,East Asia & Pacific,High income,Bandar Seri Begawan,114.946,4.94199,Brunei Darussalam,Ostasien & Pazifik,Hohes Einkommen,0,0,0
+13,BGR,BG,Bulgaria,Europe & Central Asia,High income,Sofia,23.3238,42.7105,Bulgarien,Europa & Zentralasien,Hohes Einkommen,0,1,0
+14,KHM,KH,Cambodia,East Asia & Pacific,Lower middle income,Phnom Penh,104.874,11.5556,Cambodia,Ostasien & Pazifik,Unteres mittleres Einkommen,0,0,0
+15,CAN,CA,Canada,North America,High income,Ottawa,-75.6919,45.4215,Kanada,Nordamerika,Hohes Einkommen,1,0,0
+16,CHL,CL,Chile,Latin America & Caribbean,High income,Santiago,-70.6475,-33.475,Chile,Lateinamerika & Karibik,Hohes Einkommen,1,0,0
+17,COL,CO,Colombia,Latin America & Caribbean,Upper middle income,Bogota,-74.082,4.60987,Kolumbien,Lateinamerika & Karibik,Oberes mittleres Einkommen,1,0,0
+18,CRI,CR,Costa Rica,Latin America & Caribbean,High income,San Jose,-84.0089,9.63701,Costa Rica,Lateinamerika & Karibik,Hohes Einkommen,1,0,0
+19,HRV,HR,Croatia,Europe & Central Asia,High income,Zagreb,15.9614,45.8069,Kroatien,Europa & Zentralasien,Hohes Einkommen,0,1,0
+20,CYP,CY,Cyprus,Europe & Central Asia,High income,Nicosia,33.3736,35.1676,Zypern,Europa & Zentralasien,Hohes Einkommen,0,1,0
+21,CZE,CZ,Czechia,Europe & Central Asia,High income,Prague,14.4205,50.0878,Tschechien,Europa & Zentralasien,Hohes Einkommen,1,1,0
+22,DNK,DK,Denmark,Europe & Central Asia,High income,Copenhagen,12.5681,55.6763,Dänemark,Europa & Zentralasien,Hohes Einkommen,1,1,0
+23,DOM,DO,Dominican Republic,Latin America & Caribbean,Upper middle income,Santo Domingo,-69.8908,18.479,Dominican Republic,Lateinamerika & Karibik,Oberes mittleres Einkommen,0,0,0
+24,ECU,EC,Ecuador,Latin America & Caribbean,Upper middle income,Quito,-78.5243,-0.229498,Ecuador,Lateinamerika & Karibik,Oberes mittleres Einkommen,0,0,0
+25,SLV,SV,El Salvador,Latin America & Caribbean,Upper middle income,San Salvador,-89.2073,13.7034,El Salvador,Lateinamerika & Karibik,Oberes mittleres Einkommen,0,0,0
+26,EST,EE,Estonia,Europe & Central Asia,High income,Tallinn,24.7586,59.4392,Estland,Europa & Zentralasien,Hohes Einkommen,1,1,0
+27,FIN,FI,Finland,Europe & Central Asia,High income,Helsinki,24.9525,60.1608,Finnland,Europa & Zentralasien,Hohes Einkommen,1,1,0
+28,FRA,FR,France,Europe & Central Asia,High income,Paris,2.35097,48.8566,Frankreich,Europa & Zentralasien,Hohes Einkommen,1,1,0
+29,GEO,GE,Georgia,Europe & Central Asia,Upper middle income,Tbilisi,44.793,41.71,Georgia,Europa & Zentralasien,Oberes mittleres Einkommen,0,0,0
+30,DEU,DE,Germany,Europe & Central Asia,High income,Berlin,13.4115,52.5235,Deutschland,Europa & Zentralasien,Hohes Einkommen,1,1,1
+31,GRC,GR,Greece,Europe & Central Asia,High income,Athens,23.7166,37.9792,Griechenland,Europa & Zentralasien,Hohes Einkommen,1,1,0
+32,GTM,GT,Guatemala,Latin America & Caribbean,Upper middle income,Guatemala City,-90.5328,14.6248,Guatemala,Lateinamerika & Karibik,Oberes mittleres Einkommen,0,0,0
+33,HKG,HK,"Hong Kong SAR, China",East Asia & Pacific,High income,,114.109,22.3964,Hongkong,Ostasien & Pazifik,Hohes Einkommen,0,0,0
+34,HUN,HU,Hungary,Europe & Central Asia,High income,Budapest,19.0408,47.4984,Ungarn,Europa & Zentralasien,Hohes Einkommen,1,1,0
+35,ISL,IS,Iceland,Europe & Central Asia,High income,Reykjavik,-21.8952,64.1353,Island,Europa & Zentralasien,Hohes Einkommen,1,0,0
+36,IDN,ID,Indonesia,East Asia & Pacific,Upper middle income,Jakarta,106.83,-6.19752,Indonesien,Ostasien & Pazifik,Oberes mittleres Einkommen,0,0,0
+37,IRL,IE,Ireland,Europe & Central Asia,High income,Dublin,-6.26749,53.3441,Irland,Europa & Zentralasien,Hohes Einkommen,1,1,0
+38,ISR,IL,Israel,Middle East & North Africa,High income,,35.2035,31.7717,Israel,Naher Osten & Nordafrika,Hohes Einkommen,1,0,0
+39,ITA,IT,Italy,Europe & Central Asia,High income,Rome,12.4823,41.8955,Italien,Europa & Zentralasien,Hohes Einkommen,1,1,0
+40,JAM,JM,Jamaica,Latin America & Caribbean,Upper middle income,Kingston,-76.792,17.9927,Jamaica,Lateinamerika & Karibik,Oberes mittleres Einkommen,0,0,0
+41,JPN,JP,Japan,East Asia & Pacific,High income,Tokyo,139.77,35.67,Japan,Ostasien & Pazifik,Hohes Einkommen,1,0,0
+42,JOR,JO,Jordan,Middle East & North Africa,Upper middle income,Amman,35.9263,31.9497,Jordan,Naher Osten & Nordafrika,Oberes mittleres Einkommen,0,0,0
+43,KAZ,KZ,Kazakhstan,Europe & Central Asia,Upper middle income,Astana,71.4382,51.1879,Kazakhstan,Europa & Zentralasien,Oberes mittleres Einkommen,0,0,0
+44,KEN,KE,Kenya,Sub-Saharan Africa,Lower middle income,Nairobi,36.8126,-1.27975,Kenya,Subsahara-Afrika,Unteres mittleres Einkommen,0,0,0
+45,KOR,KR,"Korea, Rep.",East Asia & Pacific,High income,Seoul,126.957,37.5323,Südkorea,Ostasien & Pazifik,Hohes Einkommen,1,0,0
+46,XKX,XK,Kosovo,Europe & Central Asia,Upper middle income,Pristina,20.926,42.565,Kosovo,Europa & Zentralasien,Oberes mittleres Einkommen,0,0,0
+47,KGZ,KG,Kyrgyz Republic,Europe & Central Asia,Lower middle income,Bishkek,74.6057,42.8851,Kyrgyz Republic,Europa & Zentralasien,Unteres mittleres Einkommen,0,0,0
+48,LVA,LV,Latvia,Europe & Central Asia,High income,Riga,24.1048,56.9465,Lettland,Europa & Zentralasien,Hohes Einkommen,1,1,0
+49,LBN,LB,Lebanon,Middle East & North Africa,Lower middle income,Beirut,35.5134,33.8872,Lebanon,Naher Osten & Nordafrika,Unteres mittleres Einkommen,0,0,0
+50,LTU,LT,Lithuania,Europe & Central Asia,High income,Vilnius,25.2799,54.6896,Litauen,Europa & Zentralasien,Hohes Einkommen,1,1,0
+51,LUX,LU,Luxembourg,Europe & Central Asia,High income,Luxembourg,6.1296,49.61,Luxemburg,Europa & Zentralasien,Hohes Einkommen,1,1,0
+52,MAC,MO,"Macao SAR, China",East Asia & Pacific,High income,,113.55,22.1667,Macau,Ostasien & Pazifik,Hohes Einkommen,0,0,0
+53,MYS,MY,Malaysia,East Asia & Pacific,Upper middle income,Kuala Lumpur,101.684,3.12433,Malaysia,Ostasien & Pazifik,Oberes mittleres Einkommen,0,0,0
+54,MLT,MT,Malta,Middle East & North Africa,High income,Valletta,14.5189,35.9042,Malta,Naher Osten & Nordafrika,Hohes Einkommen,0,1,0
+55,MUS,MU,Mauritius,Sub-Saharan Africa,Upper middle income,Port Louis,57.4977,-20.1605,Mauritius,Subsahara-Afrika,Oberes mittleres Einkommen,0,0,0
+56,MEX,MX,Mexico,Latin America & Caribbean,Upper middle income,Mexico City,-99.1276,19.427,Mexiko,Lateinamerika & Karibik,Oberes mittleres Einkommen,1,0,0
+57,MDA,MD,Moldova,Europe & Central Asia,Upper middle income,Chisinau,28.8497,47.0167,Moldova,Europa & Zentralasien,Oberes mittleres Einkommen,0,0,0
+58,MNG,MN,Mongolia,East Asia & Pacific,Upper middle income,Ulaanbaatar,106.937,47.9129,Mongolia,Ostasien & Pazifik,Oberes mittleres Einkommen,0,0,0
+59,MNE,ME,Montenegro,Europe & Central Asia,Upper middle income,Podgorica,19.2595,42.4602,Montenegro,Europa & Zentralasien,Oberes mittleres Einkommen,0,0,0
+60,MAR,MA,Morocco,Middle East & North Africa,Lower middle income,Rabat,-6.8704,33.9905,Morocco,Naher Osten & Nordafrika,Unteres mittleres Einkommen,0,0,0
+61,NLD,NL,Netherlands,Europe & Central Asia,High income,Amsterdam,4.89095,52.3738,Niederlande,Europa & Zentralasien,Hohes Einkommen,1,1,0
+62,NZL,NZ,New Zealand,East Asia & Pacific,High income,Wellington,174.776,-41.2865,Neuseeland,Ostasien & Pazifik,Hohes Einkommen,1,0,0
+63,MKD,MK,North Macedonia,Europe & Central Asia,Upper middle income,Skopje,21.4361,42.0024,Nordmazedonien,Europa & Zentralasien,Oberes mittleres Einkommen,0,0,0
+64,NOR,NO,Norway,Europe & Central Asia,High income,Oslo,10.7387,59.9138,Norwegen,Europa & Zentralasien,Hohes Einkommen,1,0,0
+65,PAN,PA,Panama,Latin America & Caribbean,High income,Panama City,-79.5188,8.99427,Panama,Lateinamerika & Karibik,Hohes Einkommen,0,0,0
+66,PRY,PY,Paraguay,Latin America & Caribbean,Upper middle income,Asuncion,-57.6362,-25.3005,Paraguay,Lateinamerika & Karibik,Oberes mittleres Einkommen,0,0,0
+67,PER,PE,Peru,Latin America & Caribbean,Upper middle income,Lima,-77.0465,-12.0931,Peru,Lateinamerika & Karibik,Oberes mittleres Einkommen,0,0,0
+68,PHL,PH,Philippines,East Asia & Pacific,Upper middle income,Manila,121.035,14.5515,Philippines,Ostasien & Pazifik,Oberes mittleres Einkommen,0,0,0
+69,POL,PL,Poland,Europe & Central Asia,High income,Warsaw,21.02,52.26,Polen,Europa & Zentralasien,Hohes Einkommen,1,1,0
+70,PRT,PT,Portugal,Europe & Central Asia,High income,Lisbon,-9.13552,38.7072,Portugal,Europa & Zentralasien,Hohes Einkommen,1,1,0
+71,QAT,QA,Qatar,Middle East & North Africa,High income,Doha,51.5082,25.2948,Katar,Naher Osten & Nordafrika,Hohes Einkommen,0,0,0
+72,ROU,RO,Romania,Europe & Central Asia,High income,Bucharest,26.0979,44.4479,Rumänien,Europa & Zentralasien,Hohes Einkommen,0,1,0
+73,RUS,RU,Russian Federation,Europe & Central Asia,High income,Moscow,37.6176,55.7558,Russian Federation,Europa & Zentralasien,Hohes Einkommen,0,0,0
+74,RWA,RW,Rwanda,Sub-Saharan Africa,Low income,Kigali,30.0587,-1.95325,Rwanda,Subsahara-Afrika,Niedriges Einkommen,0,0,0
+75,SAU,SA,Saudi Arabia,Middle East & North Africa,High income,Riyadh,46.6977,24.6748,Saudi-Arabien,Naher Osten & Nordafrika,Hohes Einkommen,0,0,0
+76,SRB,RS,Serbia,Europe & Central Asia,Upper middle income,Belgrade,20.4656,44.8024,Serbien,Europa & Zentralasien,Oberes mittleres Einkommen,0,0,0
+77,SGP,SG,Singapore,East Asia & Pacific,High income,Singapore,103.85,1.28941,Singapur,Ostasien & Pazifik,Hohes Einkommen,0,0,0
+78,SVK,SK,Slovak Republic,Europe & Central Asia,High income,Bratislava,17.1073,48.1484,Slowakei,Europa & Zentralasien,Hohes Einkommen,1,1,0
+79,SVN,SI,Slovenia,Europe & Central Asia,High income,Ljubljana,14.5044,46.0546,Slowenien,Europa & Zentralasien,Hohes Einkommen,1,1,0
+80,ESP,ES,Spain,Europe & Central Asia,High income,Madrid,-3.70327,40.4167,Spanien,Europa & Zentralasien,Hohes Einkommen,1,1,0
+81,SWE,SE,Sweden,Europe & Central Asia,High income,Stockholm,18.0645,59.3327,Schweden,Europa & Zentralasien,Hohes Einkommen,1,1,0
+82,CHE,CH,Switzerland,Europe & Central Asia,High income,Bern,7.44821,46.948,Schweiz,Europa & Zentralasien,Hohes Einkommen,1,0,1
+83,TWN,TW,Taiwan,East Asia & Pacific,High income,Taipei,121.5654,25.033,Taiwan,Ostasien & Pazifik,Hohes Einkommen,0,0,0
+84,THA,TH,Thailand,East Asia & Pacific,Upper middle income,Bangkok,100.521,13.7308,Thailand,Ostasien & Pazifik,Oberes mittleres Einkommen,0,0,0
+85,TTO,TT,Trinidad and Tobago,Latin America & Caribbean,High income,Port-of-Spain,-61.4789,10.6596,Trinidad and Tobago,Lateinamerika & Karibik,Hohes Einkommen,0,0,0
+86,TUN,TN,Tunisia,Middle East & North Africa,Lower middle income,Tunis,10.21,36.7899,Tunisia,Naher Osten & Nordafrika,Unteres mittleres Einkommen,0,0,0
+87,TUR,TR,Turkiye,Europe & Central Asia,Upper middle income,Ankara,32.3606,39.7153,Türkei,Europa & Zentralasien,Oberes mittleres Einkommen,1,0,0
+88,UKR,UA,Ukraine,Europe & Central Asia,Upper middle income,Kiev,30.5038,50.4536,Ukraine,Europa & Zentralasien,Oberes mittleres Einkommen,0,0,0
+89,ARE,AE,United Arab Emirates,Middle East & North Africa,High income,Abu Dhabi,54.3705,24.4764,Ver. Arab. Emirate,Naher Osten & Nordafrika,Hohes Einkommen,0,0,0
+90,GBR,GB,United Kingdom,Europe & Central Asia,High income,London,-0.126236,51.5002,Vereinigtes Königreich,Europa & Zentralasien,Hohes Einkommen,1,0,0
+91,USA,US,United States,North America,High income,Washington D.C.,-77.032,38.8895,USA,Nordamerika,Hohes Einkommen,1,0,0
+92,URY,UY,Uruguay,Latin America & Caribbean,High income,Montevideo,-56.0675,-34.8941,Uruguay,Lateinamerika & Karibik,Hohes Einkommen,0,0,0
+93,UZB,UZ,Uzbekistan,Europe & Central Asia,Lower middle income,Tashkent,69.269,41.3052,Uzbekistan,Europa & Zentralasien,Unteres mittleres Einkommen,0,0,0
+94,VNM,VN,Viet Nam,East Asia & Pacific,Upper middle income,Hanoi,105.825,21.0069,Vietnam,Ostasien & Pazifik,Oberes mittleres Einkommen,0,0,0
+95,PSE,PS,West Bank and Gaza,Middle East & North Africa,Lower middle income,,,,West Bank and Gaza,Naher Osten & Nordafrika,Unteres mittleres Einkommen,0,0,0
+96,ZMB,ZM,Zambia,Sub-Saharan Africa,Lower middle income,Lusaka,28.2937,-15.3982,Zambia,Subsahara-Afrika,Unteres mittleres Einkommen,0,0,0

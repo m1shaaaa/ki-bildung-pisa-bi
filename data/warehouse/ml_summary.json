@@ -1,0 +1,252 @@
+{
+  "structural_model": {
+    "cv_strategy": "5-Fold GroupKFold (gruppiert nach ISO-3-Land gegen Panel-Data-Leakage)",
+    "training_observations": 525,
+    "unique_countries": 96,
+    "best_model": "Random Forest",
+    "benchmarks": [
+      {
+        "model_name": "Ridge Regression (Linear)",
+        "cv_r2": 0.6763,
+        "cv_rmse": 31.25,
+        "cv_mae": 22.22,
+        "is_best": false
+      },
+      {
+        "model_name": "Random Forest",
+        "cv_r2": 0.7026,
+        "cv_rmse": 29.95,
+        "cv_mae": 21.82,
+        "is_best": true
+      },
+      {
+        "model_name": "Gradient Boosting",
+        "cv_r2": 0.6699,
+        "cv_rmse": 31.55,
+        "cv_mae": 22.31,
+        "is_best": false
+      }
+    ],
+    "feature_importance": [
+      {
+        "feature": "hdi",
+        "label_de": "Human Development Index (HDI)",
+        "importance_r2_drop": 0.2047,
+        "share_pct": 32.3
+      },
+      {
+        "feature": "log_gdp_per_capita",
+        "label_de": "BIP pro Kopf (log₁₀ PPP $)",
+        "importance_r2_drop": 0.1954,
+        "share_pct": 30.8
+      },
+      {
+        "feature": "log_ai_pubs_per_mio",
+        "label_de": "KI-Forschungsintensität (log₁₀ Pubs/Mio.)",
+        "importance_r2_drop": 0.0761,
+        "share_pct": 12.0
+      },
+      {
+        "feature": "is_oecd",
+        "label_de": "OECD-Mitgliedschaft",
+        "importance_r2_drop": 0.0611,
+        "share_pct": 9.6
+      },
+      {
+        "feature": "year",
+        "label_de": "PISA-Zyklusjahr (Zeittrend)",
+        "importance_r2_drop": 0.0358,
+        "share_pct": 5.7
+      },
+      {
+        "feature": "gini_index",
+        "label_de": "Einkommensungleichheit (Gini)",
+        "importance_r2_drop": 0.0229,
+        "share_pct": 3.6
+      },
+      {
+        "feature": "internet_users_pct",
+        "label_de": "Internetnutzung (%)",
+        "importance_r2_drop": 0.0189,
+        "share_pct": 3.0
+      },
+      {
+        "feature": "ai_adoption_pct",
+        "label_de": "Globale GenAI-Adoption (%)",
+        "importance_r2_drop": 0.0145,
+        "share_pct": 2.3
+      },
+      {
+        "feature": "edu_exp_pct_gdp",
+        "label_de": "Bildungsausgaben (% BIP)",
+        "importance_r2_drop": 0.0041,
+        "share_pct": 0.7
+      }
+    ],
+    "efficiency_leaders_2025": [
+      {
+        "iso3": "EST",
+        "country_name_de": "Estland",
+        "score_comp": 511.42,
+        "structural_pred": 479.7,
+        "efficiency_residual": 31.8
+      },
+      {
+        "iso3": "MAC",
+        "country_name_de": "Macau",
+        "score_comp": 530.39,
+        "structural_pred": 500.6,
+        "efficiency_residual": 29.8
+      },
+      {
+        "iso3": "TWN",
+        "country_name_de": "Taiwan",
+        "score_comp": 531.23,
+        "structural_pred": 503.4,
+        "efficiency_residual": 27.9
+      },
+      {
+        "iso3": "KOR",
+        "country_name_de": "Südkorea",
+        "score_comp": 516.32,
+        "structural_pred": 489.2,
+        "efficiency_residual": 27.1
+      },
+      {
+        "iso3": "VNM",
+        "country_name_de": "Vietnam",
+        "score_comp": 430.71,
+        "structural_pred": 406.2,
+        "efficiency_residual": 24.5
+      },
+      {
+        "iso3": "SGP",
+        "country_name_de": "Singapur",
+        "score_comp": 552.55,
+        "structural_pred": 529.8,
+        "efficiency_residual": 22.8
+      },
+      {
+        "iso3": "ALB",
+        "country_name_de": "Albanien",
+        "score_comp": 425.03,
+        "structural_pred": 405.3,
+        "efficiency_residual": 19.7
+      },
+      {
+        "iso3": "BRN",
+        "country_name_de": "Brunei Darussalam",
+        "score_comp": 433.44,
+        "structural_pred": 416.1,
+        "efficiency_residual": 17.4
+      }
+    ],
+    "efficiency_laggards_2025": [
+      {
+        "iso3": "CYP",
+        "country_name_de": "Zypern",
+        "score_comp": 400.8,
+        "structural_pred": 444.4,
+        "efficiency_residual": -43.6
+      },
+      {
+        "iso3": "ARM",
+        "country_name_de": "Armenia",
+        "score_comp": 364.24,
+        "structural_pred": 405.2,
+        "efficiency_residual": -40.9
+      },
+      {
+        "iso3": "XKX",
+        "country_name_de": "Kosovo",
+        "score_comp": 349.31,
+        "structural_pred": 385.0,
+        "efficiency_residual": -35.6
+      },
+      {
+        "iso3": "GRC",
+        "country_name_de": "Griechenland",
+        "score_comp": 426.93,
+        "structural_pred": 460.7,
+        "efficiency_residual": -33.8
+      },
+      {
+        "iso3": "ISR",
+        "country_name_de": "Israel",
+        "score_comp": 437.07,
+        "structural_pred": 466.7,
+        "efficiency_residual": -29.6
+      },
+      {
+        "iso3": "RWA",
+        "country_name_de": "Rwanda",
+        "score_comp": 309.96,
+        "structural_pred": 338.3,
+        "efficiency_residual": -28.4
+      },
+      {
+        "iso3": "MLT",
+        "country_name_de": "Malta",
+        "score_comp": 435.41,
+        "structural_pred": 462.0,
+        "efficiency_residual": -26.6
+      },
+      {
+        "iso3": "ARG",
+        "country_name_de": "Argentinien",
+        "score_comp": 382.82,
+        "structural_pred": 406.2,
+        "efficiency_residual": -23.4
+      }
+    ],
+    "feature_medians": {
+      "log_gdp_per_capita": 4.5775,
+      "hdi": 0.8665,
+      "ai_adoption_pct": 26.5,
+      "log_ai_pubs_per_mio": 2.012,
+      "edu_exp_pct_gdp": 4.5474,
+      "gini_index": 33.5,
+      "internet_users_pct": 77.6673,
+      "is_oecd": 1.0,
+      "year": 2015.0
+    }
+  },
+  "temporal_forecast": {
+    "methodology": "Walk-Forward-Validierung (Train ≤2022 → Out-of-Time Test 2025), Refit inkl. 2025 & KI-Ökosystem → Prognose 2028",
+    "model_name": "Ensemble (55% Ridge + 45% Gradient Boosting)",
+    "metrics_by_subject": {
+      "COMP": {
+        "walk_forward_train_pairs": 348,
+        "walk_forward_test_2025_n": 78,
+        "wf_2025_r2": 0.9128,
+        "wf_2025_rmse": 15.01,
+        "wf_2025_mae": 12.63,
+        "ci90_half_width": 20.7
+      },
+      "MATH": {
+        "walk_forward_train_pairs": 353,
+        "walk_forward_test_2025_n": 78,
+        "wf_2025_r2": 0.894,
+        "wf_2025_rmse": 17.28,
+        "wf_2025_mae": 15.1,
+        "ci90_half_width": 21.0
+      },
+      "READ": {
+        "walk_forward_train_pairs": 384,
+        "walk_forward_test_2025_n": 78,
+        "wf_2025_r2": 0.8484,
+        "wf_2025_rmse": 19.63,
+        "wf_2025_mae": 16.42,
+        "ci90_half_width": 22.0
+      },
+      "SCIE": {
+        "walk_forward_train_pairs": 310,
+        "walk_forward_test_2025_n": 79,
+        "wf_2025_r2": 0.908,
+        "wf_2025_rmse": 15.39,
+        "wf_2025_mae": 11.0,
+        "ci90_half_width": 25.5
+      }
+    }
+  }
+}

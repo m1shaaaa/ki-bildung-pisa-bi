@@ -1,0 +1,152 @@
+{
+  "extracted_at": "2026-11-30T15:26:05.496507+00:00",
+  "sources": [
+    {
+      "source": "OECD PISA (via Our World in Data)",
+      "format": "CSV",
+      "file": "data/raw/csv/pisa_mathematics_both.csv",
+      "url": "https://ourworldindata.org/grapher/academic-performance.csv?sex=both&subject=mathematics",
+      "rows": 550
+    },
+    {
+      "source": "OECD PISA (via Our World in Data)",
+      "format": "CSV",
+      "file": "data/raw/csv/pisa_mathematics_boys.csv",
+      "url": "https://ourworldindata.org/grapher/academic-performance.csv?sex=boys&subject=mathematics",
+      "rows": 536
+    },
+    {
+      "source": "OECD PISA (via Our World in Data)",
+      "format": "CSV",
+      "file": "data/raw/csv/pisa_mathematics_girls.csv",
+      "url": "https://ourworldindata.org/grapher/academic-performance.csv?sex=girls&subject=mathematics",
+      "rows": 536
+    },
+    {
+      "source": "OECD PISA (via Our World in Data)",
+      "format": "CSV",
+      "file": "data/raw/csv/pisa_reading_both.csv",
+      "url": "https://ourworldindata.org/grapher/academic-performance.csv?sex=both&subject=reading",
+      "rows": 586
+    },
+    {
+      "source": "OECD PISA (via Our World in Data)",
+      "format": "CSV",
+      "file": "data/raw/csv/pisa_reading_boys.csv",
+      "url": "https://ourworldindata.org/grapher/academic-performance.csv?sex=boys&subject=reading",
+      "rows": 572
+    },
+    {
+      "source": "OECD PISA (via Our World in Data)",
+      "format": "CSV",
+      "file": "data/raw/csv/pisa_reading_girls.csv",
+      "url": "https://ourworldindata.org/grapher/academic-performance.csv?sex=girls&subject=reading",
+      "rows": 572
+    },
+    {
+      "source": "OECD PISA (via Our World in Data)",
+      "format": "CSV",
+      "file": "data/raw/csv/pisa_science_both.csv",
+      "url": "https://ourworldindata.org/grapher/academic-performance.csv?sex=both&subject=science",
+      "rows": 506
+    },
+    {
+      "source": "OECD PISA (via Our World in Data)",
+      "format": "CSV",
+      "file": "data/raw/csv/pisa_science_boys.csv",
+      "url": "https://ourworldindata.org/grapher/academic-performance.csv?sex=boys&subject=science",
+      "rows": 492
+    },
+    {
+      "source": "OECD PISA (via Our World in Data)",
+      "format": "CSV",
+      "file": "data/raw/csv/pisa_science_girls.csv",
+      "url": "https://ourworldindata.org/grapher/academic-performance.csv?sex=girls&subject=science",
+      "rows": 492
+    },
+    {
+      "source": "Eurostat Official API (isoc_ai_iaiu — GenAI in Bildung & Gesellschaft 2025)",
+      "format": "REST API (JSON-STAT 2.0)",
+      "file": "data/raw/json/eurostat_genai_2025.json",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/isoc_ai_iaiu?format=JSON&lang=EN&time=2025&unit=PC_IND",
+      "rows": 13162
+    },
+    {
+      "source": "Microsoft AI Diffusion Report H2 2025 / Stanford HAI (Global AI Adoption)",
+      "format": "REST API (JSON)",
+      "file": "data/raw/json/microsoft_ai_diffusion_2025.json",
+      "url": "https://raw.githubusercontent.com/mfrashad/aiadoption/main/api/v1/countries.json",
+      "rows": 147
+    },
+    {
+      "source": "Stanford AI Index / CSET (Wissenschaftliche KI-Publikationen)",
+      "format": "CSV",
+      "file": "data/raw/csv/ai_scholarly_publications.csv",
+      "url": "https://ourworldindata.org/grapher/annual-scholarly-publications-on-artificial-intelligence.csv",
+      "rows": 1613
+    },
+    {
+      "source": "World Bank API (NY.GDP.PCAP.PP.KD)",
+      "format": "REST API (JSON)",
+      "file": "data/raw/json/wb_gdp_per_capita_ppp.json",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.PP.KD?format=json&date=1998:2025&per_page=10000",
+      "rows": 7448
+    },
+    {
+      "source": "World Bank API (SE.XPD.TOTL.GD.ZS)",
+      "format": "REST API (JSON)",
+      "file": "data/raw/json/wb_edu_exp_pct_gdp.json",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/SE.XPD.TOTL.GD.ZS?format=json&date=1998:2025&per_page=10000",
+      "rows": 7448
+    },
+    {
+      "source": "World Bank API (SE.XPD.TOTL.GB.ZS)",
+      "format": "REST API (JSON)",
+      "file": "data/raw/json/wb_edu_exp_pct_gov.json",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/SE.XPD.TOTL.GB.ZS?format=json&date=1998:2025&per_page=10000",
+      "rows": 7448
+    },
+    {
+      "source": "World Bank API (IT.NET.USER.ZS)",
+      "format": "REST API (JSON)",
+      "file": "data/raw/json/wb_internet_users_pct.json",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?format=json&date=1998:2025&per_page=10000",
+      "rows": 7448
+    },
+    {
+      "source": "World Bank API (SI.POV.GINI)",
+      "format": "REST API (JSON)",
+      "file": "data/raw/json/wb_gini_index.json",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/SI.POV.GINI?format=json&date=1998:2025&per_page=10000",
+      "rows": 7448
+    },
+    {
+      "source": "World Bank API (SP.POP.TOTL)",
+      "format": "REST API (JSON)",
+      "file": "data/raw/json/wb_population.json",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&date=1998:2025&per_page=10000",
+      "rows": 7448
+    },
+    {
+      "source": "World Bank Country Classification API",
+      "format": "REST API (XML)",
+      "file": "data/raw/xml/wb_countries.xml",
+      "url": "https://api.worldbank.org/v2/country?format=xml&per_page=400",
+      "rows": 296
+    },
+    {
+      "source": "Oxford OxCGRT COVID-19 School Closures (via OWID)",
+      "format": "Time-Series CSV",
+      "file": "data/raw/csv/covid_school_closures.csv",
+      "url": "https://ourworldindata.org/grapher/school-closures-covid.csv",
+      "rows": 199060
+    },
+    {
+      "source": "UNDP Human Development Index (via OWID)",
+      "format": "CSV",
+      "file": "data/raw/csv/undp_hdi.csv",
+      "url": "https://ourworldindata.org/grapher/human-development-index.csv",
+      "rows": 6604
+    }
+  ]
+}

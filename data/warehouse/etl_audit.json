@@ -1,0 +1,107 @@
+{
+  "transformed_at": "2026-11-30T15:26:06.510762+00:00",
+  "xml_metadata": {
+    "xml_countries_parsed": 218,
+    "wb_aggregates_filtered": 79,
+    "manual_enrichments": [
+      "TWN (Chinese Taipei) ergänzt; Eurostat-Codes EL→GR & UK→GB harmonisiert"
+    ]
+  },
+  "pisa": {
+    "pisa_fact_rows": 2127,
+    "pisa_countries": 96,
+    "pisa_years": [
+      2000,
+      2003,
+      2006,
+      2009,
+      2012,
+      2015,
+      2017,
+      2018,
+      2022,
+      2025
+    ],
+    "aggregate_rows_extracted_as_benchmarks": 135,
+    "iso3_remappings_applied": {
+      "OWID_KOS -> XKX": 36
+    },
+    "score_range_valid": true
+  },
+  "ai_education": {
+    "eurostat_countries_matched": 35,
+    "microsoft_ai_countries_matched": 81,
+    "stanford_ai_pubs_countries_matched": 93,
+    "eu_stud_ai_edu_mean": 59.7,
+    "eu_shadow_ai_gap_mean": 15.8,
+    "eu_ai_divide_mean": 41.8
+  },
+  "macro": {
+    "macro_rows_aligned": 576,
+    "raw_observations_ingested": {
+      "gdp_per_capita_ppp": 6713,
+      "edu_exp_pct_gdp": 4515,
+      "edu_exp_pct_gov": 4510,
+      "internet_users_pct": 5869,
+      "gini_index": 1965,
+      "population": 7308,
+      "hdi": 5940
+    },
+    "coverage_pct_on_pisa_panel": {
+      "gdp_per_capita_ppp": 98.8,
+      "edu_exp_pct_gdp": 91.3,
+      "edu_exp_pct_gov": 87.5,
+      "internet_users_pct": 98.4,
+      "gini_index": 87.7,
+      "population": 98.8,
+      "hdi": 96.7
+    }
+  },
+  "covid": {
+    "covid_daily_rows_processed": 165020,
+    "covid_countries_aggregated": 185,
+    "window": "2020-01-01 bis 2022-06-30 (Kontrollvariable für Prä-KI-Schock)"
+  },
+  "tables": {
+    "dim_country": 96,
+    "dim_year": 10,
+    "dim_subject": 4,
+    "fact_pisa_scores": 2127,
+    "fact_ai_education": 96,
+    "fact_macro_indicators": 576,
+    "fact_covid_closures": 93,
+    "mart_pisa_wide": 576
+  },
+  "data_quality_checks": [
+    {
+      "rule": "Referenzielle Integrität (alle Fakten -> dim_country)",
+      "status": "PASS",
+      "detail": "0 verwaiste Fremdschlüssel über 2,127 PISA-Fakten & 96 KI-Länderprofile"
+    },
+    {
+      "rule": "Eurostat 2025 GenAI-in-Bildung (JSON-STAT 2.0 Parsing)",
+      "status": "PASS",
+      "detail": "35 europäische PISA-Länder verknüpft (Ø 59.7% formale Bildung; Schatten-KI-Gap Ø 15.8 PP)"
+    },
+    {
+      "rule": "Microsoft AI Diffusion H2 2025 & Stanford AI-Forschung",
+      "status": "PASS",
+      "detail": "81 Länder mit globaler GenAI-Adoption & 93 Länder mit KI-Publikationsdaten"
+    },
+    {
+      "rule": "Wertebereich PISA-Scores (150–700) & Duplikatfreiheit",
+      "status": "PASS",
+      "detail": "2,127 eindeutige Einträge | Min: 258.5 | Max: 574.7"
+    },
+    {
+      "rule": "ISO-2 / ISO-3 Harmonisierung über 8 heterogene Quellen",
+      "status": "PASS",
+      "detail": "OWID_KOS→XKX, Eurostat EL→GR & UK→GB, Taiwan (TWN) ergänzt, World-Bank/EU-Aggregate bereinigt"
+    },
+    {
+      "rule": "Makro-Abdeckung im GenAI-Zyklus (PISA 2025)",
+      "status": "PASS",
+      "detail": "BIP/Kopf: 98.9% | HDI: 96.6% | KI-Adoption: 84.1%"
+    }
+  ]
+}
