@@ -939,26 +939,81 @@ function renderBreadcrumb() {
 }
 
 function renderTreemap(data) {
-  const countries = data.countries;
-  const labels = ['Welt'], parents = [''], values = [0], scores = [null];
+  const countries = (data.countries || []).filter((c) => Number.isFinite(Number(c.score)));
+  const div = document.getElementById('chartTreemap');
+  if (!countries.length) {
+    Plotly.newPlot(div, [], {
+      ...BASE_LAYOUT,
+      xaxis: { visible: false },
+      yaxis: { visible: false },
+      annotations: [{ text: 'Keine Länder im aktuellen Slicer-Filter vorhanden.', showarrow: false, font: { size: 13, color: '#64748b' } }],
+    }, PLOTLY_CFG);
+    return;
+  }
+
+  const isGap = data.gender === 'gap';
+  const fmtScore = (v, dec = 0) => (isGap ? fmtDelta(v, 1, ' Pkt.') : `${fmt(v, dec)} Pkt.`);
+  const worldMean = countries.reduce((acc, c) => acc + Number(c.score), 0) / countries.length;
+
+  const labels = ['Welt'];
+  const parents = [''];
+  const values = [0];
+  const scores = [worldMean];
+  const texts = [fmtScore(worldMean, 1)];
+  const hovers = [`<b>Welt (Filter-Auswahl)</b><br>Ø Score: <b>${fmtScore(worldMean, 1)}</b><br>Länder: ${countries.length}`];
+
   const regionsSeen = new Set();
-  const regMeans = {};
-  data.by_region.forEach((r) => { regMeans[r.region_de] = r.avg_score; });
+  const regMap = {};
+  (data.by_region || []).forEach((r) => { regMap[r.region_de] = r; });
 
   countries.forEach((c) => {
     if (!regionsSeen.has(c.region)) {
       regionsSeen.add(c.region);
-      labels.push(c.region); parents.push('Welt'); values.push(0); scores.push(regMeans[c.region] ?? 450);
+      const rm = regMap[c.region];
+      const regScore = rm && Number.isFinite(Number(rm.avg_score)) ? Number(rm.avg_score) : worldMean;
+      const regCount = rm?.countries ?? countries.filter((x) => x.region === c.region).length;
+      labels.push(c.region);
+      parents.push('Welt');
+      values.push(0);
+      scores.push(regScore);
+      texts.push(fmtScore(regScore, 1));
+      hovers.push(
+        `<b>${c.region}</b><br>Ø Score: <b>${fmtScore(regScore, 1)}</b><br>` +
+        `Länder: ${regCount}` +
+        (rm?.avg_ai_adoption != null ? `<br>Ø GenAI-Adoption: ${fmt(rm.avg_ai_adoption, 1)}%` : '') +
+        `<br><i>Klick für Drilldown auf diese Region</i>`
+      );
     }
-    labels.push(c.country); parents.push(c.region); values.push(1); scores.push(c.score);
+    const sc = Number(c.score);
+    labels.push(c.country);
+    parents.push(c.region);
+    values.push(1);
+    scores.push(sc);
+    texts.push(fmtScore(sc, 0));
+    hovers.push(
+      `<b>${c.country}</b> (${c.region})<br>` +
+      `PISA-Score: <b>${fmtScore(sc, 1)}</b>` +
+      (c.delta_2022 != null ? `<br>Δ 2022→2025: ${fmtDelta(c.delta_2022, 1, ' Pkt.')}` : '') +
+      (c.ai_adoption != null ? `<br>GenAI-Adoption: ${fmt(c.ai_adoption, 1)}%` : '')
+    );
   });
-  scores[0] = countries.length ? countries.reduce((acc, c) => acc + (c.score || 0), 0) / countries.length : 450;
 
-  const div = document.getElementById('chartTreemap');
   Plotly.newPlot(div, [{
-    type: 'treemap', labels, parents, values,
-    marker: { colors: scores, colorscale: [[0, '#c83e3b'], [0.45, '#f59e0b'], [0.72, '#14b8a6'], [1, '#0f2942']], line: { width: 1, color: '#fff' }, colorbar: { title: 'Score', thickness: 12 } },
-    texttemplate: '<b>%{label}</b><br>%{color:.0f}',
+    type: 'treemap',
+    labels,
+    parents,
+    values,
+    text: texts,
+    hovertext: hovers,
+    texttemplate: '<b>%{label}</b><br>%{text}',
+    hovertemplate: '%{hovertext}<extra></extra>',
+    marker: {
+      colors: scores,
+      showscale: true,
+      colorscale: [[0, '#c83e3b'], [0.45, '#f59e0b'], [0.72, '#14b8a6'], [1, '#0f2942']],
+      line: { width: 1, color: '#fff' },
+      colorbar: { title: isGap ? 'Gap' : 'Score', thickness: 12 },
+    },
   }], { ...BASE_LAYOUT, margin: { t: 6, r: 6, b: 6, l: 6 } }, PLOTLY_CFG);
 
   div.on('plotly_click', (evt) => {
