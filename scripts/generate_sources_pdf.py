@@ -294,7 +294,7 @@ def build_pdf() -> Path:
         "Taiwan-Ergänzung) → Bereinigung &amp; automatisierter Datenqualitäts-Audit → Load in SQLite Data Warehouse &amp; Parquet.<br/>"
         "• <b>Dimensionales Star Schema:</b> 3 Dimensionen (<i>dim_country, dim_year, dim_subject</i>) verknüpft (1:n / 1:1) mit "
         "5 Faktentabellen (<i>fact_pisa_scores, fact_ai_education, fact_macro_indicators, fact_covid_closures, fact_predictions</i>).<br/>"
-        "• <b>Frontend &amp; Python-BI-Architektur:</b> Interaktives 6-Seiten-Web-Dashboard (FastAPI + Plotly.js) mit globalen Slicern, "
+        "• <b>Frontend &amp; Django-BI-Architektur:</b> Interaktives 6-Seiten-Web-Dashboard auf Basis von <b>Django</b> (ORM, Templates, REST-Views) + Plotly.js mit globalen Slicern, "
         "Hierarchie-Drilldown, Live-Hypothesentests, Scikit-Learn ML-Prognose (2028) &amp; direktem CSV-Export aus dem Star Schema.",
         s_body,
     ))

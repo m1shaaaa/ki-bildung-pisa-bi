@@ -34,9 +34,6 @@ def load_warehouse(tables: Dict[str, pd.DataFrame], audit: Dict) -> Path:
     PARQUET_DIR.mkdir(parents=True, exist_ok=True)
     CSV_EXPORT_DIR.mkdir(parents=True, exist_ok=True)
 
-    if DB_PATH.exists():
-        DB_PATH.unlink()
-
     conn = sqlite3.connect(DB_PATH)
     try:
         for table_name, df in tables.items():
@@ -45,16 +42,16 @@ def load_warehouse(tables: Dict[str, pd.DataFrame], audit: Dict) -> Path:
 
         cur = conn.cursor()
         index_stmts = [
-            "CREATE UNIQUE INDEX idx_dim_country_iso3 ON dim_country(iso3);",
-            "CREATE UNIQUE INDEX idx_dim_country_key ON dim_country(country_key);",
-            "CREATE UNIQUE INDEX idx_dim_year_key ON dim_year(year_key);",
-            "CREATE UNIQUE INDEX idx_dim_subject_code ON dim_subject(subject_code);",
-            "CREATE INDEX idx_fact_pisa_lookup ON fact_pisa_scores(year, subject_code, iso3);",
-            "CREATE INDEX idx_fact_pisa_country ON fact_pisa_scores(country_key);",
-            "CREATE UNIQUE INDEX idx_fact_ai_iso3 ON fact_ai_education(iso3);",
-            "CREATE INDEX idx_fact_macro_lookup ON fact_macro_indicators(iso3, year);",
-            "CREATE INDEX idx_fact_covid_iso3 ON fact_covid_closures(iso3);",
-            "CREATE INDEX idx_mart_wide_lookup ON mart_pisa_wide(year, iso3);",
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_dim_country_iso3 ON dim_country(iso3);",
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_dim_country_key ON dim_country(country_key);",
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_dim_year_key ON dim_year(year_key);",
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_dim_subject_code ON dim_subject(subject_code);",
+            "CREATE INDEX IF NOT EXISTS idx_fact_pisa_lookup ON fact_pisa_scores(year, subject_code, iso3);",
+            "CREATE INDEX IF NOT EXISTS idx_fact_pisa_country ON fact_pisa_scores(country_key);",
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_fact_ai_iso3 ON fact_ai_education(iso3);",
+            "CREATE INDEX IF NOT EXISTS idx_fact_macro_lookup ON fact_macro_indicators(iso3, year);",
+            "CREATE INDEX IF NOT EXISTS idx_fact_covid_iso3 ON fact_covid_closures(iso3);",
+            "CREATE INDEX IF NOT EXISTS idx_mart_wide_lookup ON mart_pisa_wide(year, iso3);",
         ]
         for stmt in index_stmts:
             cur.execute(stmt)

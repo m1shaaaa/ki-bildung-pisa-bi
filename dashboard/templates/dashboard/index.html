@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script src="/static/plotly-2.35.2.min.js"></script>
-  <link rel="stylesheet" href="/static/styles.css?v=2.2" />
+  <script src="{% static 'dashboard/plotly-2.35.2.min.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'dashboard/styles.css' %}?v=3.0" />
 </head>
 <body>
   <div class="app-shell">
@@ -721,9 +721,9 @@
           <div class="page-header">
             <div>
               <h1>Datenmodell (Star Schema), ETL-Audit &amp; Data Explorer</h1>
-              <p class="page-subtitle">Vollständige Dokumentation aller 8 heterogenen Datenquellen (inkl. Eurostat JSON-STAT 2.0 &amp; Microsoft AI JSON), DQ-Prüfungen und Python-DWH-Exports.</p>
+              <p class="page-subtitle">Vollständige Dokumentation aller 8 heterogenen Datenquellen (inkl. Eurostat JSON-STAT 2.0 &amp; Microsoft AI JSON), DQ-Prüfungen und Django-ORM-Star-Schema.</p>
             </div>
-            <div class="header-tag">Star Schema · Python DWH</div>
+            <div class="header-tag">Star Schema · Django BI</div>
           </div>
 
           <div class="card">
@@ -908,6 +908,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=2.2"></script>
+  <script src="{% static 'dashboard/app.js' %}?v=3.0"></script>
 </body>
 </html>

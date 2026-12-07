@@ -1,9 +1,9 @@
 # KI & Bildung — PISA Business Intelligence & Analytics Plattform (2000–2028)
 
-Vollständige Python-BI-Lösung mit interaktivem 6-Seiten-Web-Frontend zur zentralen Forschungsfrage:
+Vollständige **Django-Python-BI-Lösung** mit interaktivem 6-Seiten-Web-Frontend zur zentralen Forschungsfrage:
 **„Wie verändert Künstliche Intelligenz die weltweite Bildung?“** — empirisch untersucht durch die Verknüpfung von **OECD PISA (2000–2025, inkl. Prä-ChatGPT 2022 → erste GenAI-Ära 2025)** mit **Eurostat 2025 (`isoc_ai_iaiu`: GenAI in formaler Bildung)**, **Microsoft AI Diffusion Report H2 2025**, **Stanford/CSET KI-Forschungsdaten** und **World Bank / UNDP**.
 
-Konzipiert nach allen Kriterien des **BI Lab Masterkurs (Hochschule Esslingen)** — umgesetzt als vollständige **Python-End-to-End-BI-Plattform** (ETL, SQLite/Parquet Star Schema, Statistik, Machine Learning & interaktives Web-Dashboard).
+Konzipiert nach allen Kriterien des **BI Lab Masterkurs (Hochschule Esslingen)** — umgesetzt als vollständige **Django-End-to-End-BI-Plattform** (Django ORM auf SQLite Star Schema, Django Templates, JSON-API-Views, Custom Management Command `run_etl`, SciPy-Statistik, Scikit-Learn ML & Plotly.js-Dashboard).
 
 ---
 
@@ -44,18 +44,38 @@ Konzipiert nach allen Kriterien des **BI Lab Masterkurs (Hochschule Esslingen)**
 
 ---
 
-## 4. Installation & Starten
+## 4. Architektur (Django als zentrales Framework)
+
+```text
+manage.py                     # Standard Django CLI (runserver, run_etl, check)
+config/                       # Django-Projektkonfiguration (settings.py, urls.py, wsgi.py, asgi.py)
+dashboard/                    # Zentrale Django-App
+  ├── models.py               # Django ORM-Modelle für alle 8 Star-Schema-Tabellen (SQLite)
+  ├── services.py             # BI-Analytics-, KPI-, Statistik- & ML-Service-Layer
+  ├── views.py & urls.py      # Django Template-View & 11 JSON-/CSV-API-Endpunkte
+  ├── admin.py                # Django Admin-Ansicht für das Star Schema
+  ├── management/commands/    # Custom Django Command: `python manage.py run_etl`
+  ├── templates/dashboard/    # Django HTML-Template (`index.html` mit `{% static %}`)
+  └── static/dashboard/       # Plotly.js, app.js & styles.css
+etl/                          # Python ETL-Pipeline (8 Live-Quellen -> SQLite, Parquet & CSV)
+analytics/                    # Hypothesentests (SciPy) & ML-Prognose 2028 (Scikit-Learn)
+```
+
+---
+
+## 5. Installation & Starten
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# Dashboard direkt mit vorbefülltem Data Warehouse starten:
-python run.py
+# Django BI-Dashboard direkt mit vorbefülltem Data Warehouse starten:
+python manage.py runserver 8050
+# (alternativ auch: python run.py --port 8050)
 
-# Optional: ETL-Pipeline & ML-Training komplett frisch aus den 8 Live-Quellen ausführen:
-python run.py --rebuild-etl --force-download
+# Optional: ETL-Pipeline & ML-Training komplett frisch über Django ausführen:
+python manage.py run_etl --force-download
 ```
 
-Öffne im Browser: **http://127.0.0.1:8050** (Port änderbar via `--port 8051`).
+Öffne im Browser: **http://127.0.0.1:8050** (Port beliebig wählbar, z. B. `8051`).
