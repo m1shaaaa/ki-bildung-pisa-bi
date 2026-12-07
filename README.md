@@ -3,7 +3,7 @@
 Vollständige Python-BI-Lösung mit interaktivem 6-Seiten-Web-Frontend zur zentralen Forschungsfrage:
 **„Wie verändert Künstliche Intelligenz die weltweite Bildung?“** — empirisch untersucht durch die Verknüpfung von **OECD PISA (2000–2025, inkl. Prä-ChatGPT 2022 → erste GenAI-Ära 2025)** mit **Eurostat 2025 (`isoc_ai_iaiu`: GenAI in formaler Bildung)**, **Microsoft AI Diffusion Report H2 2025**, **Stanford/CSET KI-Forschungsdaten** und **World Bank / UNDP**.
 
-Konzipiert nach allen Kriterien des **BI Lab Masterkurs (Hochschule Esslingen)** — inkl. fertig exportiertem **Star Schema & DAX-Measures für Power BI Desktop**.
+Konzipiert nach allen Kriterien des **BI Lab Masterkurs (Hochschule Esslingen)** — umgesetzt als vollständige **Python-End-to-End-BI-Plattform** (ETL, SQLite/Parquet Star Schema, Statistik, Machine Learning & interaktives Web-Dashboard).
 
 ---
 
@@ -40,7 +40,7 @@ Konzipiert nach allen Kriterien des **BI Lab Masterkurs (Hochschule Esslingen)**
 3. **Thesen-Prüfung (KI × PISA):** Live berechnete Hypothesentests (H1–H4) mit interaktiven Umschaltern & Verifiziert/Falsifiziert-Urteilen.
 4. **Drilldown & Vergleich:** Klickbare Treemap (`Welt → Region → Land`), Regional-Boxplot & Multi-Länder-Benchmark (Standard: DACH vs. Estland, Singapur, Südkorea).
 5. **ML Prediction & What-If Simulator:** 5-Fold GroupKFold Benchmark (Random Forest $R^2 = 70{,}3\,\%$), Permutation Importance (**KI-Forschungsintensität #3 Treiber mit 12 %!**), Walk-Forward 2025 Validierung ($R^2 = 91{,}3\,\%$), **PISA 2028 Prognose** inkl. 90 %-KI & Live-**What-If Policy/KI-Simulator**.
-6. **Datenmodell & Power BI:** Klickbares Star-Schema-SVG (inkl. `fact_ai_education`), Quellen- & DQ-Audit, Live-Tabellen-Explorer & 1-Klick-Export aller CSVs + DAX-Measures für Power BI Desktop.
+6. **Datenmodell & ETL:** Klickbares Star-Schema-SVG (inkl. `fact_ai_education`), Quellen- & DQ-Audit, Live-Tabellen-Explorer & 1-Klick-CSV-Export aller Star-Schema-Tabellen aus dem Python Data Warehouse.
 
 ---
 

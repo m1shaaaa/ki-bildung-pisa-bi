@@ -6,7 +6,7 @@ Serves interactive BI analytics across 6 report pages:
   3. Thesen-Prüfung (Verifizierung / Falsifizierung von 4 KI-x-PISA Hypothesen)
   4. Hierarchie-Drilldown & Ländervergleich
   5. ML Prediction 2028 & What-If Policy/AI Simulator
-  6. Datenmodell (Star Schema), ETL-Audit & Power BI Integration
+  6. Datenmodell (Star Schema), ETL-Audit & Data Explorer
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -30,7 +30,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from analytics.prediction import MODEL_BUNDLE_PATH, predict_what_if
 from analytics.statistics import evaluate_hypotheses
-from etl.load import DB_PATH, POWERBI_CSV_DIR, POWERBI_DIR, WAREHOUSE_DIR
+from etl.load import CSV_EXPORT_DIR, DB_PATH, WAREHOUSE_DIR
 
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
 STATIC_DIR = FRONTEND_DIR / "static"
@@ -875,13 +875,11 @@ def run_whatif(req: WhatIfRequest) -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# API: Page 6 — Star Schema, ETL Audit, Data Explorer & Power BI Pack
+# API: Page 6 — Star Schema, ETL Audit & Data Explorer
 # ---------------------------------------------------------------------------
 @app.get("/api/data-model")
 def get_data_model() -> Dict[str, Any]:
     _ensure_loaded()
-    dax_path = POWERBI_DIR / "dax_measures.dax"
-    guide_path = POWERBI_DIR / "POWERBI_ANLEITUNG.md"
 
     schema_tables = [
         {"name": "dim_country", "role": "Dimension", "rows": int(len(WH.dim_country)), "columns": list(WH.dim_country.columns)},
@@ -943,8 +941,6 @@ def get_data_model() -> Dict[str, Any]:
         "schema_tables": schema_tables,
         "heterogeneous_sources": heterogeneous_sources,
         "etl_audit": WH.etl_audit,
-        "dax_measures": dax_path.read_text(encoding="utf-8") if dax_path.exists() else "",
-        "powerbi_guide": guide_path.read_text(encoding="utf-8") if guide_path.exists() else "",
     }
 
 
@@ -968,18 +964,7 @@ def preview_table(table_name: str, limit: int = Query(40, ge=5, le=200)) -> Dict
 def export_csv(table_name: str):
     if table_name not in ALLOWED_TABLES:
         raise HTTPException(status_code=400, detail=f"Unknown table '{table_name}'")
-    csv_path = POWERBI_CSV_DIR / f"{table_name}.csv"
+    csv_path = CSV_EXPORT_DIR / f"{table_name}.csv"
     if not csv_path.exists():
         raise HTTPException(status_code=404, detail="CSV export not found")
     return FileResponse(path=str(csv_path), filename=f"{table_name}.csv", media_type="text/csv")
-
-
-@app.get("/api/export/dax_measures.dax", response_class=PlainTextResponse)
-def export_dax() -> PlainTextResponse:
-    dax_path = POWERBI_DIR / "dax_measures.dax"
-    if not dax_path.exists():
-        raise HTTPException(status_code=404, detail="DAX file not found")
-    return PlainTextResponse(
-        content=dax_path.read_text(encoding="utf-8"),
-        headers={"Content-Disposition": 'attachment; filename="pisa_ki_dax_measures.dax"'},
-    )

@@ -1,8 +1,8 @@
 """
 Orchestrates the complete ETL pipeline:
-  1. Extract (5 heterogeneous real sources: CSV, REST JSON API, REST XML API)
+  1. Extract (8 heterogeneous real sources: CSV, REST JSON-STAT 2.0, REST JSON, REST XML)
   2. Transform (Cleaning, ISO-3 harmonization, Star Schema modeling, DQ audit)
-  3. Load (SQLite Data Warehouse, Parquet, Power BI Desktop Star Schema & DAX)
+  3. Load (SQLite Data Warehouse, Parquet & Star Schema CSV exports)
 """
 from __future__ import annotations
 

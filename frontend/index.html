@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="/static/plotly-2.35.2.min.js"></script>
-  <link rel="stylesheet" href="/static/styles.css?v=2.1" />
+  <link rel="stylesheet" href="/static/styles.css?v=2.2" />
 </head>
 <body>
   <div class="app-shell">
@@ -46,7 +46,7 @@
         </button>
         <button class="nav-item" data-page="datamodel">
           <span class="nav-icon">⬡</span>
-          <span>6. Datenmodell &amp; Power BI</span>
+          <span>6. Datenmodell &amp; ETL</span>
         </button>
       </nav>
 
@@ -65,7 +65,7 @@
 
     <!-- Main Workspace -->
     <div class="main-area">
-      <!-- Global Power BI-style Slicer Bar -->
+      <!-- Global BI Slicer Bar -->
       <header class="slicer-bar">
         <div class="slicer-grid">
           <div class="slicer-item">
@@ -715,15 +715,15 @@
         </section>
 
         <!-- ============================================================== -->
-        <!-- PAGE 6: DATENMODELL (STAR SCHEMA), ETL & POWER BI              -->
+        <!-- PAGE 6: DATENMODELL (STAR SCHEMA), ETL & DATA EXPLORER         -->
         <!-- ============================================================== -->
         <section class="page" id="page-datamodel">
           <div class="page-header">
             <div>
-              <h1>Datenmodell (Star Schema), ETL-Audit &amp; Power BI Integration</h1>
-              <p class="page-subtitle">Vollständige Dokumentation aller 8 heterogenen Datenquellen (inkl. Eurostat JSON-STAT 2.0 &amp; Microsoft AI JSON), DQ-Prüfungen und Power-BI-Exports.</p>
+              <h1>Datenmodell (Star Schema), ETL-Audit &amp; Data Explorer</h1>
+              <p class="page-subtitle">Vollständige Dokumentation aller 8 heterogenen Datenquellen (inkl. Eurostat JSON-STAT 2.0 &amp; Microsoft AI JSON), DQ-Prüfungen und Python-DWH-Exports.</p>
             </div>
-            <div class="header-tag">Star Schema · Power BI Ready</div>
+            <div class="header-tag">Star Schema · Python DWH</div>
           </div>
 
           <div class="card">
@@ -889,11 +889,11 @@
             <div class="card-head">
               <div>
                 <h2>Live Data Warehouse Explorer (SQLite Star Schema)</h2>
-                <span class="card-sub" id="explorerTableMeta">Wähle eine Tabelle aus dem Star Schema zur Vorschau oder zum Power-BI-Export</span>
+                <span class="card-sub" id="explorerTableMeta">Wähle eine Tabelle aus dem Star Schema zur Vorschau oder zum CSV-Export</span>
               </div>
               <div class="explorer-controls">
                 <select id="explorerTableSelect"></select>
-                <a id="btnExportCsv" class="btn-primary-sm" href="/api/export/fact_ai_education.csv" download>⬇ CSV für Power BI</a>
+                <a id="btnExportCsv" class="btn-primary-sm" href="/api/export/fact_ai_education.csv" download>⬇ CSV herunterladen</a>
               </div>
             </div>
             <div class="table-wrap table-scroll-sm">
@@ -903,25 +903,11 @@
               </table>
             </div>
           </div>
-
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <h2>Power BI Desktop Integration — Fertige DAX-Measures (inkl. KI-KPIs)</h2>
-                <span class="card-sub">Alle bereinigten Star-Schema-CSVs liegen in powerbi/star_schema/ — DAX-Measures direkt kopierbar</span>
-              </div>
-              <div class="explorer-controls">
-                <button class="btn-reset" id="btnCopyDax">📋 DAX kopieren</button>
-                <a class="btn-primary-sm" href="/api/export/dax_measures.dax" download>⬇ .dax herunterladen</a>
-              </div>
-            </div>
-            <pre class="code-box" id="daxCodeBox">Lade DAX Measures…</pre>
-          </div>
         </section>
       </main>
     </div>
   </div>
 
-  <script src="/static/app.js?v=2.1"></script>
+  <script src="/static/app.js?v=2.2"></script>
 </body>
 </html>

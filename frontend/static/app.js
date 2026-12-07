@@ -294,7 +294,7 @@ function wireEvents() {
     });
   });
 
-  // Page 6 Star Schema & DAX
+  // Page 6 Star Schema & Data Explorer
   document.querySelectorAll('.erd-node').forEach((node) => {
     node.addEventListener('click', () => {
       const tbl = node.dataset.table;
@@ -303,14 +303,6 @@ function wireEvents() {
     });
   });
   document.getElementById('explorerTableSelect').addEventListener('change', (e) => loadTablePreview(e.target.value));
-  document.getElementById('btnCopyDax').addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(document.getElementById('daxCodeBox').textContent);
-      const btn = document.getElementById('btnCopyDax');
-      btn.textContent = '✓ Kopiert!';
-      setTimeout(() => { btn.textContent = '📋 DAX kopieren'; }, 1600);
-    } catch (_) {}
-  });
 }
 
 async function switchPage(pageId) {
@@ -1234,7 +1226,7 @@ async function runWhatIfSimulation() {
 }
 
 // ==========================================================================
-// PAGE 6: DATENMODELL, ETL AUDIT & POWER BI
+// PAGE 6: DATENMODELL, ETL AUDIT & DATA EXPLORER
 // ==========================================================================
 async function loadDataModelPage() {
   if (STATE.dataModelLoaded) return;
@@ -1263,7 +1255,6 @@ async function loadDataModelPage() {
     `<option value="mart_pisa_wide">mart_pisa_wide (Analytics Mart)</option>`;
   sel.value = 'fact_ai_education';
 
-  document.getElementById('daxCodeBox').textContent = data.dax_measures;
   await loadTablePreview('fact_ai_education');
   STATE.dataModelLoaded = true;
 }
@@ -1275,7 +1266,7 @@ async function loadTablePreview(tableName) {
     `Tabelle ${data.table} · ${fmtInt(data.total_rows)} Zeilen gesamt · ${data.columns.length} Spalten (Vorschau: Top 35)`;
   const link = document.getElementById('btnExportCsv');
   link.href = `/api/export/${encodeURIComponent(tableName)}.csv`;
-  link.textContent = `⬇ ${tableName}.csv für Power BI`;
+  link.textContent = `⬇ ${tableName}.csv herunterladen`;
 
   document.querySelector('#explorerPreviewTable thead').innerHTML = `<tr>${data.columns.map((c) => `<th>${c}</th>`).join('')}</tr>`;
   document.querySelector('#explorerPreviewTable tbody').innerHTML = data.rows
