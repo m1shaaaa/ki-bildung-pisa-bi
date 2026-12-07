@@ -156,9 +156,15 @@ def build_meta_payload() -> Dict[str, Any]:
         .values_list("pisa_cycle_year", flat=True)
     )
     regions = sorted(
-        r for r in DimCountry.objects.values_list("region_de", flat=True).distinct() if r
+        {
+            r
+            for r in DimCountry.objects.order_by("region_de").values_list("region_de", flat=True).distinct()
+            if r
+        }
     )
-    income_present = set(DimCountry.objects.values_list("income_level_de", flat=True).distinct())
+    income_present = set(
+        DimCountry.objects.order_by("income_level_de").values_list("income_level_de", flat=True).distinct()
+    )
     incomes = [
         lvl
         for lvl in [
