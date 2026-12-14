@@ -36,6 +36,12 @@ body {
   gap: 14px;
 }
 
+.bi-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 /* Header */
 .topbar {
   display: flex;
@@ -169,6 +175,10 @@ body {
 }
 
 .btn-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   height: 34px;
   padding: 0 12px;
   border: 1px solid #cbd5e1;

@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KI &amp; Bildung — Worldmap BI Lite</title>
+  <title>KI &amp; Bildung — Worldmap BI Lite (Python &amp; Django)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="{% static 'dashboard/plotly-2.35.2.min.js' %}"></script>
-  <link rel="stylesheet" href="{% static 'dashboard/styles.css' %}?v=1.0" />
+  <link rel="stylesheet" href="{% static 'dashboard/styles.css' %}?v=2.0" />
 </head>
 <body>
   <div class="page-wrap">
@@ -18,97 +18,145 @@
         <div class="brand-badge">KI</div>
         <div>
           <h1>KI &amp; Bildung — Interaktive Weltkarte</h1>
-          <p class="subtitle">Abgespeckte BI-Version (Django ORM + SQLite Star Schema + Plotly.js) · OECD PISA 2000–2025 × GenAI 2025</p>
+          <p class="subtitle">100 % Python BI (Django ORM + SQLite Star Schema + Python Plotly) · OECD PISA 2000–2025 × GenAI 2025</p>
         </div>
       </div>
       <div class="header-meta">
-        <span class="pill-live"><span class="dot"></span>Django Live-Daten</span>
-        <span class="pill-count" id="activeFilterBadge">Alle Länder</span>
+        <span class="pill-live"><span class="dot"></span>Django + Python Plotly</span>
+        <span class="pill-count">{{ kpis.countries_count }} Länder im Filter</span>
       </div>
     </header>
 
-    <!-- Global BI Slicer Bar -->
-    <section class="slicer-bar" aria-label="Globale Filter">
-      <div class="slicer-grid">
-        <div class="slicer-item" id="wrapYear">
-          <label for="slicerYear">PISA-Zyklus</label>
-          <select id="slicerYear"></select>
-        </div>
-        <div class="slicer-item" id="wrapSubject">
-          <label for="slicerSubject">Kompetenzbereich</label>
-          <select id="slicerSubject"></select>
-        </div>
-        <div class="slicer-item" id="wrapGender">
-          <label for="slicerGender">Geschlecht</label>
-          <select id="slicerGender"></select>
-        </div>
-        <div class="slicer-item">
-          <label for="slicerRegion">Weltregion</label>
-          <select id="slicerRegion"></select>
-        </div>
-        <div class="slicer-item">
-          <label for="slicerIncome">Einkommen</label>
-          <select id="slicerIncome"></select>
-        </div>
-        <div class="slicer-item">
-          <label for="slicerGroup">Ländergruppe</label>
-          <select id="slicerGroup"></select>
-        </div>
-        <div class="slicer-actions">
-          <button class="btn-reset" id="btnResetFilters" title="Alle Filter zurücksetzen">↺ Reset</button>
-        </div>
-      </div>
-    </section>
+    <!-- Single Django GET Form wrapping both Slicers and Mode Switcher -->
+    <form method="get" action="{% url 'worldmap-index' %}" class="bi-form">
+      <input type="hidden" name="mode" value="{{ filters.mode }}" />
 
-    <div class="notice-banner hidden" id="globalNotice"></div>
+      <!-- Global BI Slicer Bar -->
+      <section class="slicer-bar" aria-label="Globale Filter">
+        <div class="slicer-grid">
+          <div class="slicer-item {% if not is_pisa_mode %}dimmed{% endif %}">
+            <label for="slicerYear">PISA-Zyklus</label>
+            {% if not is_pisa_mode %}
+              <input type="hidden" name="year" value="{{ filters.year }}" />
+            {% endif %}
+            <select id="slicerYear" name="year" onchange="this.form.submit()" {% if not is_pisa_mode %}disabled{% endif %}>
+              {% for y in years_desc %}
+                <option value="{{ y }}" {% if filters.year == y %}selected{% endif %}>{{ y }}</option>
+              {% endfor %}
+            </select>
+          </div>
 
-    <!-- 4 Compact KPI Cards -->
-    <section class="kpi-row">
-      <div class="kpi-card">
-        <div class="kpi-label" id="kpiAvgLabel">Ø Wert im Filter</div>
-        <div class="kpi-val" id="kpiAvgVal">—</div>
-        <div class="kpi-foot" id="kpiAvgSub">Lade Daten…</div>
-      </div>
-      <div class="kpi-card kpi-highlight">
-        <div class="kpi-label" id="kpiDeuLabel">Deutschland (DEU)</div>
-        <div class="kpi-val" id="kpiDeuVal">—</div>
-        <div class="kpi-foot" id="kpiDeuSub">—</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label" id="kpiTopLabel">Spitzenreiter (#1)</div>
-        <div class="kpi-val" id="kpiTopVal">—</div>
-        <div class="kpi-foot" id="kpiTopSub">—</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label" id="kpiOecdLabel">OECD-Referenz Ø</div>
-        <div class="kpi-val" id="kpiOecdVal">—</div>
-        <div class="kpi-foot" id="kpiOecdSub">—</div>
-      </div>
-    </section>
+          <div class="slicer-item {% if not uses_subject %}dimmed{% endif %}">
+            <label for="slicerSubject">Kompetenzbereich</label>
+            {% if not uses_subject %}
+              <input type="hidden" name="subject" value="{{ filters.subject }}" />
+            {% endif %}
+            <select id="slicerSubject" name="subject" onchange="this.form.submit()" {% if not uses_subject %}disabled{% endif %}>
+              {% for s in meta.subjects %}
+                <option value="{{ s.subject_code }}" {% if filters.subject == s.subject_code %}selected{% endif %}>{{ s.subject_name_de }}</option>
+              {% endfor %}
+            </select>
+          </div>
 
-    <!-- Central Interactive Worldmap Card -->
-    <main class="card map-card">
-      <div class="card-head">
-        <div>
-          <h2 id="mapTitle">Weltkarte: PISA-Leistungsniveau</h2>
-          <span class="card-sub" id="mapSubtitle">Hover über ein Land zeigt PISA-Score, KI-Adoption, KI-Forschung &amp; Makro-Kennzahlen</span>
+          <div class="slicer-item {% if not is_pisa_mode %}dimmed{% endif %}">
+            <label for="slicerGender">Geschlecht</label>
+            {% if not is_pisa_mode %}
+              <input type="hidden" name="gender" value="{{ filters.gender }}" />
+            {% endif %}
+            <select id="slicerGender" name="gender" onchange="this.form.submit()" {% if not is_pisa_mode %}disabled{% endif %}>
+              {% for g in meta.genders %}
+                <option value="{{ g.code }}" {% if filters.gender == g.code %}selected{% endif %}>{{ g.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="slicer-item">
+            <label for="slicerRegion">Weltregion</label>
+            <select id="slicerRegion" name="region" onchange="this.form.submit()">
+              <option value="ALL" {% if filters.region == "ALL" %}selected{% endif %}>Alle Regionen</option>
+              {% for r in meta.regions %}
+                <option value="{{ r }}" {% if filters.region == r %}selected{% endif %}>{{ r }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="slicer-item">
+            <label for="slicerIncome">Einkommen</label>
+            <select id="slicerIncome" name="income" onchange="this.form.submit()">
+              <option value="ALL" {% if filters.income == "ALL" %}selected{% endif %}>Alle Einkommen</option>
+              {% for inc in meta.income_levels %}
+                <option value="{{ inc }}" {% if filters.income == inc %}selected{% endif %}>{{ inc }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="slicer-item">
+            <label for="slicerGroup">Ländergruppe</label>
+            <select id="slicerGroup" name="group" onchange="this.form.submit()">
+              {% for grp in meta.groups %}
+                <option value="{{ grp.code }}" {% if filters.group == grp.code %}selected{% endif %}>{{ grp.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="slicer-actions">
+            <a class="btn-reset" href="{% url 'worldmap-index' %}" title="Alle Filter zurücksetzen">↺ Reset</a>
+          </div>
         </div>
-        <div class="segmented" id="mapModeToggle" role="tablist" aria-label="Weltkarten-Modus">
-          <button class="seg-btn active" data-mode="pisa">PISA-Score (2000–2025)</button>
-          <button class="seg-btn" data-mode="ai_adoption">GenAI-Adoption (%)</button>
-          <button class="seg-btn" data-mode="ai_pubs">KI-Forschung (/Mio.)</button>
-          <button class="seg-btn" data-mode="delta_22_25">Δ PISA 2022→2025</button>
+      </section>
+
+      {% if notice %}
+        <div class="notice-banner">{{ notice }}</div>
+      {% endif %}
+
+      <!-- 4 Compact KPI Cards (rendered server-side by Django) -->
+      <section class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">{{ kpis.avg_label }}</div>
+          <div class="kpi-val">{{ kpis.avg_val }}</div>
+          <div class="kpi-foot">{{ kpis.avg_sub }}</div>
         </div>
-      </div>
-      <div id="chartWorldMap" class="chart-map"></div>
-    </main>
+        <div class="kpi-card kpi-highlight">
+          <div class="kpi-label">Deutschland (DEU)</div>
+          <div class="kpi-val">{{ kpis.deu_val }}</div>
+          <div class="kpi-foot">{{ kpis.deu_sub }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Spitzenreiter (#1)</div>
+          <div class="kpi-val">{{ kpis.top_val }}</div>
+          <div class="kpi-foot">{{ kpis.top_sub }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">{{ kpis.oecd_label }}</div>
+          <div class="kpi-val">{{ kpis.oecd_val }}</div>
+          <div class="kpi-foot">{{ kpis.oecd_sub }}</div>
+        </div>
+      </section>
+
+      <!-- Central Interactive Worldmap Card (built in Python via plotly.graph_objects) -->
+      <main class="card map-card">
+        <div class="card-head">
+          <div>
+            <h2>{{ map_title }}</h2>
+            <span class="card-sub">{{ map_subtitle }}</span>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Weltkarten-Modus">
+            <button type="submit" name="mode" value="pisa" class="seg-btn {% if filters.mode == 'pisa' %}active{% endif %}">PISA-Score (2000–2025)</button>
+            <button type="submit" name="mode" value="ai_adoption" class="seg-btn {% if filters.mode == 'ai_adoption' %}active{% endif %}">GenAI-Adoption (%)</button>
+            <button type="submit" name="mode" value="ai_pubs" class="seg-btn {% if filters.mode == 'ai_pubs' %}active{% endif %}">KI-Forschung (/Mio.)</button>
+            <button type="submit" name="mode" value="delta_22_25" class="seg-btn {% if filters.mode == 'delta_22_25' %}active{% endif %}">Δ PISA 2022→2025</button>
+          </div>
+        </div>
+        <div class="chart-map">
+          {{ chart_html|safe }}
+        </div>
+      </main>
+    </form>
 
     <footer class="footer">
       <span>Datenquellen: OECD PISA (2000–2025) · Eurostat 2025 (<code>isoc_ai_iaiu</code>) · Microsoft AI Diffusion H2 2025 · Stanford/CSET · World Bank &amp; UNDP</span>
-      <span>Branch: <code>worldmap-lite</code> · Django 4.2 + SQLite Star Schema</span>
+      <span>Branch: <code>worldmap-lite</code> · 100 % Python (Django 4.2 + Python Plotly)</span>
     </footer>
   </div>
-
-  <script src="{% static 'dashboard/app.js' %}?v=1.0"></script>
 </body>
 </html>

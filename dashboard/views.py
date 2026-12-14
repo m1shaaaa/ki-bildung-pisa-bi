@@ -1,4 +1,7 @@
-"""Django Views for the Worldmap BI Lite single-page application."""
+"""
+Django Views for Worldmap BI Lite (100 % Python: Django ORM + Python Plotly).
+Renders the entire dashboard including the interactive Choropleth Worldmap server-side.
+"""
 from __future__ import annotations
 
 from typing import Any, Dict
@@ -7,7 +10,7 @@ from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
-from . import services
+from . import charts, services
 
 
 def _json_response(payload: Dict[str, Any], status: int = 200) -> JsonResponse:
@@ -19,7 +22,8 @@ def _json_response(payload: Dict[str, Any], status: int = 200) -> JsonResponse:
 
 
 def _int_param(request: HttpRequest, name: str, default: int) -> int:
-    raw = request.GET.get(name)
+    vals = request.GET.getlist(name)
+    raw = vals[-1] if vals else None
     if raw is None or raw == "":
         return default
     try:
@@ -28,9 +32,62 @@ def _int_param(request: HttpRequest, name: str, default: int) -> int:
         return default
 
 
+def _str_param(request: HttpRequest, name: str, default: str) -> str:
+    vals = [v for v in request.GET.getlist(name) if v != ""]
+    return vals[-1] if vals else default
+
+
 @require_GET
 def index(request: HttpRequest) -> HttpResponse:
-    return render(request, "dashboard/index.html")
+    mode = _str_param(request, "mode", "pisa")
+    year = _int_param(request, "year", 2025)
+    subject = _str_param(request, "subject", "COMP").upper()
+    gender = _str_param(request, "gender", "both")
+    region = _str_param(request, "region", "ALL")
+    income = _str_param(request, "income", "ALL")
+    group = _str_param(request, "group", "ALL")
+
+    meta = services.build_meta_payload()
+    payload = services.build_worldmap_payload(
+        mode=mode,
+        year=year,
+        subject=subject,
+        gender=gender,
+        region=region,
+        income=income,
+        group=group,
+    )
+
+    subject_map = {s["subject_code"]: s["subject_name_de"] for s in meta["subjects"]}
+    subject_label = subject_map.get(payload["subject"], payload["subject"])
+
+    map_title, map_subtitle, chart_html = charts.build_worldmap_chart(payload, subject_label)
+    kpis_fmt = charts.format_kpis_for_template(payload, subject_label)
+
+    is_pisa = payload["mode"] == "pisa"
+    uses_subject = payload["mode"] in {"pisa", "delta_22_25"}
+
+    context = {
+        "meta": meta,
+        "years_desc": list(reversed(meta["years"])),
+        "filters": {
+            "mode": payload["mode"],
+            "year": payload["effective_year"],
+            "subject": payload["subject"],
+            "gender": payload["gender"],
+            "region": region,
+            "income": income,
+            "group": group,
+        },
+        "is_pisa_mode": is_pisa,
+        "uses_subject": uses_subject,
+        "notice": payload["notice"],
+        "kpis": kpis_fmt,
+        "map_title": map_title,
+        "map_subtitle": map_subtitle,
+        "chart_html": chart_html,
+    }
+    return render(request, "dashboard/index.html", context)
 
 
 @require_GET
@@ -53,12 +110,12 @@ def api_meta(request: HttpRequest) -> JsonResponse:
 def api_worldmap(request: HttpRequest) -> JsonResponse:
     return _json_response(
         services.build_worldmap_payload(
-            mode=request.GET.get("mode", "pisa"),
+            mode=_str_param(request, "mode", "pisa"),
             year=_int_param(request, "year", 2025),
-            subject=request.GET.get("subject", "COMP"),
-            gender=request.GET.get("gender", "both"),
-            region=request.GET.get("region", "ALL"),
-            income=request.GET.get("income", "ALL"),
-            group=request.GET.get("group", "ALL"),
+            subject=_str_param(request, "subject", "COMP"),
+            gender=_str_param(request, "gender", "both"),
+            region=_str_param(request, "region", "ALL"),
+            income=_str_param(request, "income", "ALL"),
+            group=_str_param(request, "group", "ALL"),
         )
     )
