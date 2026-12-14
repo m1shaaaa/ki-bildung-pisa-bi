@@ -1,142 +1,42 @@
 """
-Django BI Service Layer:
-Connects Django ORM models (Star Schema) with Pandas, SciPy, and Scikit-Learn analytics
-to serve all 6 interactive BI report pages.
+Pure Django ORM BI Service Layer for the Worldmap BI Lite application.
+No external data-science dependencies required — queries the SQLite Star Schema directly via Django ORM.
 """
 from __future__ import annotations
 
-import json
-import pickle
-import sqlite3
+import math
 from typing import Any, Dict, List, Optional
-
-import numpy as np
-import pandas as pd
-
-from analytics.prediction import MODEL_BUNDLE_PATH, predict_what_if
-from analytics.statistics import evaluate_hypotheses
-from etl.load import DB_PATH, WAREHOUSE_DIR
 
 from .models import (
     DimCountry,
     DimSubject,
     DimYear,
     FactAiEducation,
-    FactCovidClosure,
     FactMacroIndicator,
     FactPisaScore,
-    FactPrediction,
 )
 
-ALLOWED_TABLES = {
-    "dim_country",
-    "dim_year",
-    "dim_subject",
-    "fact_pisa_scores",
-    "fact_ai_education",
-    "fact_macro_indicators",
-    "fact_covid_closures",
-    "fact_predictions",
-    "mart_pisa_wide",
-}
 
-
-class WarehouseCache:
-    def __init__(self) -> None:
-        self.dim_country: pd.DataFrame = pd.DataFrame()
-        self.dim_year: pd.DataFrame = pd.DataFrame()
-        self.dim_subject: pd.DataFrame = pd.DataFrame()
-        self.fact_pisa: pd.DataFrame = pd.DataFrame()
-        self.fact_ai: pd.DataFrame = pd.DataFrame()
-        self.fact_macro: pd.DataFrame = pd.DataFrame()
-        self.fact_covid: pd.DataFrame = pd.DataFrame()
-        self.fact_pred: pd.DataFrame = pd.DataFrame()
-        self.mart_wide: pd.DataFrame = pd.DataFrame()
-        self.etl_audit: Dict[str, Any] = {}
-        self.ml_summary: Dict[str, Any] = {}
-        self.ml_bundle: Dict[str, Any] = {}
-        self.loaded = False
-
-    def load(self) -> None:
-        if not DB_PATH.exists():
-            raise RuntimeError(
-                f"Warehouse DB not found at {DB_PATH}. Run 'python manage.py run_etl' first."
-            )
-        conn = sqlite3.connect(DB_PATH)
-        try:
-            self.dim_country = pd.read_sql("SELECT * FROM dim_country", conn)
-            self.dim_year = pd.read_sql("SELECT * FROM dim_year", conn)
-            self.dim_subject = pd.read_sql("SELECT * FROM dim_subject", conn)
-            self.fact_pisa = pd.read_sql("SELECT * FROM fact_pisa_scores", conn)
-            self.fact_ai = pd.read_sql("SELECT * FROM fact_ai_education", conn)
-            self.fact_macro = pd.read_sql("SELECT * FROM fact_macro_indicators", conn)
-            self.fact_covid = pd.read_sql("SELECT * FROM fact_covid_closures", conn)
-            self.mart_wide = pd.read_sql("SELECT * FROM mart_pisa_wide", conn)
-            try:
-                self.fact_pred = pd.read_sql("SELECT * FROM fact_predictions", conn)
-            except Exception:
-                self.fact_pred = pd.DataFrame()
-        finally:
-            conn.close()
-
-        audit_path = WAREHOUSE_DIR / "etl_audit.json"
-        if audit_path.exists():
-            self.etl_audit = json.loads(audit_path.read_text(encoding="utf-8"))
-
-        ml_sum_path = WAREHOUSE_DIR / "ml_summary.json"
-        if ml_sum_path.exists():
-            self.ml_summary = json.loads(ml_sum_path.read_text(encoding="utf-8"))
-
-        if MODEL_BUNDLE_PATH.exists():
-            with open(MODEL_BUNDLE_PATH, "rb") as f:
-                self.ml_bundle = pickle.load(f)
-
-        self.loaded = True
-
-
-WH = WarehouseCache()
-
-
-def ensure_loaded() -> None:
-    if not WH.loaded:
-        WH.load()
-
-
-def clean_val(v: Any) -> Any:
-    if v is None:
+def clean_num(val: Any, decimals: int = 2) -> Optional[float]:
+    if val is None:
         return None
-    if isinstance(v, (float, np.floating)):
-        if np.isnan(v) or np.isinf(v):
-            return None
-        return round(float(v), 3)
-    if isinstance(v, (int, np.integer)):
-        return int(v)
-    return v
+    try:
+        f = float(val)
+    except (TypeError, ValueError):
+        return None
+    if math.isnan(f) or math.isinf(f):
+        return None
+    return round(f, decimals)
 
 
-def _filter_countries(
-    df: pd.DataFrame,
-    region: str = "ALL",
-    income: str = "ALL",
-    group: str = "ALL",
-) -> pd.DataFrame:
-    out = df
-    if region and region != "ALL":
-        out = out[out["region_de"] == region]
-    if income and income != "ALL":
-        out = out[out["income_level_de"] == income]
-    if group == "OECD":
-        out = out[out["is_oecd"] == 1]
-    elif group == "EU":
-        out = out[out["is_eu"] == 1]
-    elif group == "DACH":
-        out = out[out["is_dach"] == 1]
-    elif group == "NON_OECD":
-        out = out[out["is_oecd"] == 0]
-    return out
+def _avg(values: List[Optional[float]], decimals: int = 1) -> Optional[float]:
+    nums = [v for v in values if v is not None]
+    if not nums:
+        return None
+    return round(sum(nums) / len(nums), decimals)
 
 
-def _gender_column(gender: str) -> str:
+def _gender_field(gender: str) -> str:
     g = (gender or "both").lower()
     if g == "boys":
         return "score_boys"
@@ -147,9 +47,23 @@ def _gender_column(gender: str) -> str:
     return "score_both"
 
 
+def _matches_filter(c: DimCountry, region: str, income: str, group: str) -> bool:
+    if region and region != "ALL" and c.region_de != region:
+        return False
+    if income and income != "ALL" and c.income_level_de != income:
+        return False
+    if group == "OECD" and c.is_oecd != 1:
+        return False
+    if group == "EU" and c.is_eu != 1:
+        return False
+    if group == "DACH" and c.is_dach != 1:
+        return False
+    if group == "NON_OECD" and c.is_oecd != 0:
+        return False
+    return True
+
+
 def build_meta_payload() -> Dict[str, Any]:
-    ensure_loaded()
-    # Metadata queried directly via Django ORM models against SQLite Star Schema
     std_years = list(
         DimYear.objects.filter(is_standard_cycle=1)
         .order_by("pisa_cycle_year")
@@ -176,11 +90,6 @@ def build_meta_payload() -> Dict[str, Any]:
         ]
         if lvl in income_present
     ]
-    countries = list(
-        DimCountry.objects.order_by("country_name_de").values(
-            "iso3", "country_name_de", "country_name", "region_de", "income_level_de", "is_oecd"
-        )
-    )
     subjects = list(
         DimSubject.objects.order_by("subject_key").values(
             "subject_code", "subject_name_de", "subject_name_en"
@@ -192,7 +101,6 @@ def build_meta_payload() -> Dict[str, Any]:
         "subjects": subjects,
         "regions": regions,
         "income_levels": incomes,
-        "countries": countries,
         "groups": [
             {"code": "ALL", "label": "Alle Länder"},
             {"code": "OECD", "label": "Nur OECD (38)"},
@@ -210,12 +118,12 @@ def build_meta_payload() -> Dict[str, Any]:
             "total_countries": DimCountry.objects.count(),
             "total_fact_rows": FactPisaScore.objects.count(),
             "latest_year": max(std_years) if std_years else 2025,
-            "source_count": 8,
         },
     }
 
 
-def build_overview_payload(
+def build_worldmap_payload(
+    mode: str = "pisa",
     year: int = 2025,
     subject: str = "COMP",
     gender: str = "both",
@@ -223,700 +131,135 @@ def build_overview_payload(
     income: str = "ALL",
     group: str = "ALL",
 ) -> Dict[str, Any]:
-    ensure_loaded()
-    subj = subject.upper()
-    metric_col = _gender_column(gender)
+    mode = mode if mode in {"pisa", "ai_adoption", "ai_pubs", "delta_22_25"} else "pisa"
+    subj = (subject or "COMP").upper()
+    if subj not in {"COMP", "MATH", "READ", "SCIE"}:
+        subj = "COMP"
+    g_field = _gender_field(gender)
 
-    merged = (
-        WH.fact_pisa[WH.fact_pisa["subject_code"] == subj]
-        .merge(WH.dim_country, on="iso3", how="left")
-        .merge(
-            WH.fact_macro[["iso3", "year", "gdp_per_capita_ppp", "edu_exp_pct_gdp", "hdi", "gini_index"]],
-            on=["iso3", "year"],
-            how="left",
-        )
-        .merge(
-            WH.fact_ai[["iso3", "ai_adoption_pct", "eu_stud_ai_edu", "shadow_ai_gap_pp", "ai_pubs_per_mio"]],
-            on="iso3",
-            how="left",
-        )
-    )
-
-    effective_year = year
+    # AI / Delta modes always anchor to the 2025 GenAI-era cycle
+    effective_year = year if mode == "pisa" else 2025
     notice = None
-    if len(merged[merged["year"] == year][metric_col].dropna()) == 0:
-        avail = sorted(merged[merged[metric_col].notna()]["year"].unique().tolist())
-        effective_year = avail[-1] if avail else 2025
+
+    pisa_qs = FactPisaScore.objects.select_related("country").filter(
+        subject_code=subj, year=effective_year
+    )
+    if mode == "pisa" and not any(getattr(r, g_field) is not None for r in pisa_qs):
+        avail_years = sorted(
+            {
+                y
+                for y in FactPisaScore.objects.filter(subject_code=subj)
+                .exclude(**{f"{g_field}__isnull": True})
+                .values_list("year", flat=True)
+                .distinct()
+            }
+        )
+        effective_year = avail_years[-1] if avail_years else 2025
         notice = (
             f"Hinweis: Für {subj} liegen im Jahr {year} keine Daten vor "
             f"(PISA 2000 testete vergleichbar nur Lesen). Zeige {effective_year}."
         )
+        pisa_qs = FactPisaScore.objects.select_related("country").filter(
+            subject_code=subj, year=effective_year
+        )
 
-    filtered_all_years = _filter_countries(merged, region=region, income=income, group=group)
-    cur = filtered_all_years[filtered_all_years["year"] == effective_year].dropna(subset=[metric_col]).copy()
-    cur = cur.sort_values(metric_col, ascending=False).reset_index(drop=True)
+    pisa_by_iso = {r.iso3: r for r in pisa_qs}
+    ai_by_iso = {r.iso3: r for r in FactAiEducation.objects.all()}
+    macro_by_iso = {
+        r.iso3: r for r in FactMacroIndicator.objects.filter(year=effective_year)
+    }
 
-    std_years = [2000, 2003, 2006, 2009, 2012, 2015, 2018, 2022, 2025]
-    prev_year = (
-        std_years[std_years.index(effective_year) - 1]
-        if (effective_year in std_years and std_years.index(effective_year) > 0)
-        else None
-    )
-    prev_df = (
-        filtered_all_years[filtered_all_years["year"] == prev_year].dropna(subset=[metric_col])
-        if prev_year
-        else pd.DataFrame()
-    )
+    all_countries = list(DimCountry.objects.all())
 
-    avg_score = clean_val(cur[metric_col].mean()) if len(cur) else None
-    prev_avg = clean_val(prev_df[metric_col].mean()) if len(prev_df) else None
-    avg_delta = round(avg_score - prev_avg, 1) if (avg_score is not None and prev_avg is not None) else None
+    def _build_record(c: DimCountry) -> Optional[Dict[str, Any]]:
+        pr = pisa_by_iso.get(c.iso3)
+        ai = ai_by_iso.get(c.iso3)
+        mac = macro_by_iso.get(c.iso3)
 
-    oecd_rows = merged[(merged["year"] == effective_year) & (merged["is_oecd"] == 1)]
-    oecd_avg = (
-        clean_val(merged[merged["year"] == effective_year]["oecd_mean"].dropna().mean())
-        if gender == "both"
-        else clean_val(oecd_rows[metric_col].dropna().mean())
-    )
+        pisa_val = clean_num(getattr(pr, g_field), 1) if pr else None
+        delta_22 = clean_num(pr.delta_vs_2022, 1) if pr else None
+        ai_adopt = clean_num(ai.ai_adoption_pct, 1) if ai else None
+        ai_pubs = clean_num(ai.ai_pubs_per_mio, 1) if ai else None
 
-    unfiltered_cur = (
-        merged[merged["year"] == effective_year]
-        .dropna(subset=[metric_col])
-        .sort_values(metric_col, ascending=False)
-        .reset_index(drop=True)
-    )
-    deu_row = unfiltered_cur[unfiltered_cur["iso3"] == "DEU"]
-    if len(deu_row):
-        deu_idx = int(deu_row.index[0]) + 1
-        deu_r = deu_row.iloc[0]
-        deu_kpi = {
-            "score": clean_val(deu_r[metric_col]),
-            "rank": deu_idx,
-            "total": int(len(unfiltered_cur)),
-            "delta_prev": clean_val(deu_r["delta_prev_cycle"]) if gender == "both" else None,
-            "delta_2022": clean_val(deu_r["delta_vs_2022"]) if gender == "both" else None,
-            "delta_2018": clean_val(deu_r["delta_vs_2018"]) if gender == "both" else None,
-            "diff_oecd": clean_val(deu_r["diff_to_oecd"]) if gender == "both" else None,
-        }
-    else:
-        deu_kpi = {
-            "score": None, "rank": None, "total": int(len(unfiltered_cur)),
-            "delta_prev": None, "delta_2022": None, "delta_2018": None, "diff_oecd": None,
-        }
+        if mode == "pisa":
+            value = pisa_val
+        elif mode == "ai_adoption":
+            value = ai_adopt
+        elif mode == "ai_pubs":
+            value = ai_pubs
+        else:  # delta_22_25
+            value = delta_22
 
-    top_country = None
-    if len(cur):
-        tr = cur.iloc[0]
-        top_country = {
-            "iso3": tr["iso3"],
-            "name": tr["country_name_de"],
-            "score": clean_val(tr[metric_col]),
-            "region": tr["region_de"],
+        if value is None:
+            return None
+
+        return {
+            "iso3": c.iso3,
+            "country": c.country_name_de,
+            "region": c.region_de,
+            "income": c.income_level_de,
+            "is_oecd": int(c.is_oecd),
+            "value": value,
+            "pisa_score": clean_num(pr.score_both, 1) if pr else None,
+            "diff_oecd": clean_num(pr.diff_to_oecd, 1) if pr else None,
+            "delta_2022": delta_22,
+            "ai_adoption": ai_adopt,
+            "ai_workforce": clean_num(ai.ai_workforce_pct, 1) if ai else None,
+            "ai_pubs_per_mio": ai_pubs,
+            "ai_pubs_growth": clean_num(ai.ai_pubs_growth_pct, 0) if ai else None,
+            "stud_ai_edu": clean_num(ai.eu_stud_ai_edu, 1) if ai else None,
+            "shadow_gap": clean_num(ai.shadow_ai_gap_pp, 1) if ai else None,
+            "gdp": clean_num(mac.gdp_per_capita_ppp, 0) if mac else None,
+            "hdi": clean_num(mac.hdi, 3) if mac else None,
         }
 
-    map_data = [
-        {
-            "iso3": r.iso3,
-            "country": r.country_name_de,
-            "region": r.region_de,
-            "income": r.income_level_de,
-            "is_oecd": int(r.is_oecd),
-            "value": clean_val(getattr(r, metric_col)),
-            "rank": idx + 1,
-            "diff_oecd": clean_val(r.diff_to_oecd),
-            "delta_2022": clean_val(r.delta_vs_2022),
-            "delta_2018": clean_val(r.delta_vs_2018),
-            "ai_adoption": clean_val(r.ai_adoption_pct),
-            "stud_ai_edu": clean_val(r.eu_stud_ai_edu),
-            "gdp": clean_val(r.gdp_per_capita_ppp),
-            "hdi": clean_val(r.hdi),
-        }
-        for idx, r in enumerate(cur.itertuples())
-    ]
+    # Global ranking (unfiltered) for Germany's global rank & OECD reference
+    global_rows = [rec for c in all_countries if (rec := _build_record(c)) is not None]
+    global_rows.sort(key=lambda r: r["value"], reverse=True)
+    for idx, r in enumerate(global_rows, start=1):
+        r["global_rank"] = idx
 
-    top_15 = map_data[:15]
-    bottom_12 = list(reversed(map_data[-12:])) if len(map_data) > 15 else []
+    # Filtered rows for the active slicers
+    filtered_isos = {c.iso3 for c in all_countries if _matches_filter(c, region, income, group)}
+    map_rows = [r for r in global_rows if r["iso3"] in filtered_isos]
+    for idx, r in enumerate(map_rows, start=1):
+        r["rank"] = idx
 
-    ts_base = merged[merged["year"].isin(std_years)]
-    ts_filtered = filtered_all_years[filtered_all_years["year"].isin(std_years)]
-
-    def _series_by_year(frame: pd.DataFrame, col: str) -> Dict[int, Optional[float]]:
-        g = frame.groupby("year")[col].mean()
-        return {int(y): clean_val(v) for y, v in g.items()}
-
-    trend_years = sorted(ts_base[ts_base[metric_col].notna()]["year"].unique().tolist())
-    s_filtered = _series_by_year(ts_filtered, metric_col)
-    s_oecd = _series_by_year(ts_base[ts_base["is_oecd"] == 1], metric_col)
-    s_deu = _series_by_year(ts_base[ts_base["iso3"] == "DEU"], metric_col)
-    s_sgp = _series_by_year(ts_base[ts_base["iso3"] == "SGP"], metric_col)
-    s_est = _series_by_year(ts_base[ts_base["iso3"] == "EST"], metric_col)
+    # KPI summary adapting to the selected map mode
+    filtered_avg = _avg([r["value"] for r in map_rows], 1)
+    oecd_avg = _avg([r["value"] for r in global_rows if r["is_oecd"] == 1], 1)
+    top_row = map_rows[0] if map_rows else None
+    deu_row = next((r for r in global_rows if r["iso3"] == "DEU"), None)
 
     return {
+        "mode": mode,
         "effective_year": effective_year,
-        "prev_year": prev_year,
         "subject": subj,
         "gender": gender,
         "notice": notice,
         "kpis": {
-            "filtered_avg": avg_score,
-            "filtered_delta_prev": avg_delta,
+            "filtered_avg": filtered_avg,
             "oecd_avg": oecd_avg,
-            "germany": deu_kpi,
-            "top_country": top_country,
-            "countries_in_filter": int(len(cur)),
+            "countries_count": len(map_rows),
+            "global_count": len(global_rows),
+            "top_country": (
+                {"iso3": top_row["iso3"], "name": top_row["country"], "value": top_row["value"], "region": top_row["region"]}
+                if top_row
+                else None
+            ),
+            "germany": (
+                {
+                    "value": deu_row["value"],
+                    "rank": deu_row["global_rank"],
+                    "total": len(global_rows),
+                    "delta_2022": deu_row["delta_2022"],
+                    "diff_oecd": deu_row["diff_oecd"],
+                    "stud_ai_edu": deu_row["stud_ai_edu"],
+                    "shadow_gap": deu_row["shadow_gap"],
+                }
+                if deu_row
+                else None
+            ),
         },
-        "map_data": map_data,
-        "top_15": top_15,
-        "bottom_12": bottom_12,
-        "trends": {
-            "years": trend_years,
-            "filtered_avg": [s_filtered.get(y) for y in trend_years],
-            "oecd_avg": [s_oecd.get(y) for y in trend_years],
-            "germany": [s_deu.get(y) for y in trend_years],
-            "singapore": [s_sgp.get(y) for y in trend_years],
-            "estonia": [s_est.get(y) for y in trend_years],
-        },
+        "map_data": map_rows,
     }
-
-
-def build_ai_education_payload(
-    subject: str = "COMP",
-    region: str = "ALL",
-    income: str = "ALL",
-    group: str = "ALL",
-) -> Dict[str, Any]:
-    ensure_loaded()
-    subj = subject.upper()
-    scol = f"score_{subj.lower()}"
-    d22col = f"delta2022_{subj.lower()}"
-
-    df25 = WH.mart_wide[WH.mart_wide["year"] == 2025].copy()
-    filtered = _filter_countries(df25, region=region, income=income, group=group)
-
-    eu_all = df25.dropna(subset=["eu_stud_ai_any", "eu_stud_ai_edu"]).copy()
-    eu_filt = filtered.dropna(subset=["eu_stud_ai_any", "eu_stud_ai_edu"]).copy()
-    eu_active = eu_filt if len(eu_filt) >= 3 else eu_all
-
-    ms_active = filtered.dropna(subset=["ai_adoption_pct"])
-    if len(ms_active) < 3:
-        ms_active = df25.dropna(subset=["ai_adoption_pct"])
-
-    deu_row = eu_all[eu_all["iso3"] == "DEU"]
-    deu_rank_edu = None
-    if len(deu_row):
-        ranked = eu_all.sort_values("eu_stud_ai_edu", ascending=False).reset_index(drop=True)
-        deu_rank_edu = int(ranked[ranked["iso3"] == "DEU"].index[0]) + 1
-
-    kpis = {
-        "global_ai_adoption_avg": clean_val(ms_active["ai_adoption_pct"].mean()),
-        "global_ai_adoption_n": int(len(ms_active)),
-        "eu_stud_any_avg": clean_val(eu_active["eu_stud_ai_any"].mean()),
-        "eu_stud_edu_avg": clean_val(eu_active["eu_stud_ai_edu"].mean()),
-        "eu_ai_divide_avg": clean_val(eu_active["ai_education_divide_pp"].mean()),
-        "eu_countries_n": int(len(eu_active)),
-        "deu_stud_any": clean_val(deu_row["eu_stud_ai_any"].iloc[0]) if len(deu_row) else None,
-        "deu_stud_edu": clean_val(deu_row["eu_stud_ai_edu"].iloc[0]) if len(deu_row) else None,
-        "deu_shadow_gap": clean_val(deu_row["shadow_ai_gap_pp"].iloc[0]) if len(deu_row) else None,
-        "deu_edu_rank": deu_rank_edu,
-        "eu_total_ranked": int(len(eu_all)),
-    }
-
-    map_rows = [
-        {
-            "iso3": r.iso3,
-            "country": r.country_name_de,
-            "region": r.region_de,
-            "is_oecd": int(r.is_oecd),
-            "ai_adoption": clean_val(r.ai_adoption_pct),
-            "ai_workforce": clean_val(r.ai_workforce_pct),
-            "ai_pubs_per_mio": clean_val(r.ai_pubs_per_mio),
-            "ai_pubs_growth": clean_val(r.ai_pubs_growth_pct),
-            "score_2025": clean_val(getattr(r, scol)),
-            "delta_22_25": clean_val(getattr(r, d22col)),
-            "stud_ai_edu": clean_val(r.eu_stud_ai_edu),
-            "shadow_gap": clean_val(r.shadow_ai_gap_pp),
-        }
-        for r in filtered.itertuples()
-    ]
-
-    eu_shadow = eu_active.sort_values("eu_stud_ai_edu", ascending=True)
-    shadow_chart = [
-        {
-            "iso3": r.iso3,
-            "country": r.country_name_de,
-            "stud_any": clean_val(r.eu_stud_ai_any),
-            "stud_edu": clean_val(r.eu_stud_ai_edu),
-            "stud_private": clean_val(r.eu_stud_ai_private),
-            "shadow_gap": clean_val(r.shadow_ai_gap_pp),
-            "delta_22_25": clean_val(getattr(r, d22col)),
-            "score_2025": clean_val(getattr(r, scol)),
-        }
-        for r in eu_shadow.itertuples()
-    ]
-
-    eu_div = eu_active.dropna(subset=["eu_ai_edu_high", "eu_ai_edu_low"]).sort_values(
-        "ai_education_divide_pp", ascending=True
-    )
-    divide_chart = [
-        {
-            "iso3": r.iso3,
-            "country": r.country_name_de,
-            "edu_high": clean_val(r.eu_ai_edu_high),
-            "edu_low": clean_val(r.eu_ai_edu_low),
-            "divide_pp": clean_val(r.ai_education_divide_pp),
-            "youth_any": clean_val(r.eu_youth_ai_any),
-            "total_any": clean_val(r.eu_total_ai_any),
-            "gen_gap": clean_val(r.ai_generation_gap_pp),
-        }
-        for r in eu_div.itertuples()
-    ]
-
-    mat_df = filtered.dropna(subset=["ai_adoption_pct", scol])
-    if len(mat_df) < 5:
-        mat_df = df25.dropna(subset=["ai_adoption_pct", scol])
-    matrix_points = [
-        {
-            "iso3": r.iso3,
-            "country": r.country_name_de,
-            "region": r.region_de,
-            "is_oecd": int(r.is_oecd),
-            "ai_adoption": clean_val(r.ai_adoption_pct),
-            "score_2025": clean_val(getattr(r, scol)),
-            "delta_22_25": clean_val(getattr(r, d22col)),
-            "ai_pubs_pm": clean_val(r.ai_pubs_per_mio),
-            "ai_workforce": clean_val(r.ai_workforce_pct),
-        }
-        for r in mat_df.itertuples()
-    ]
-
-    return {
-        "subject": subj,
-        "kpis": kpis,
-        "map_rows": map_rows,
-        "shadow_chart": shadow_chart,
-        "divide_chart": divide_chart,
-        "matrix": {
-            "points": matrix_points,
-            "avg_adoption": clean_val(mat_df["ai_adoption_pct"].mean()) if len(mat_df) else 25.0,
-            "avg_score": clean_val(mat_df[scol].mean()) if len(mat_df) else 450.0,
-        },
-    }
-
-
-def build_theses_payload(
-    year: int = 2025,
-    subject: str = "COMP",
-    region: str = "ALL",
-    income: str = "ALL",
-    group: str = "ALL",
-) -> Dict[str, Any]:
-    ensure_loaded()
-    filtered_mart = _filter_countries(WH.mart_wide, region=region, income=income, group=group)
-    filter_note = None
-    if filtered_mart[filtered_mart["year"] == 2025]["iso3"].nunique() < 8:
-        filtered_mart = WH.mart_wide
-        filter_note = (
-            "Gewählter Slicer enthält zu wenige Länder (<8) für statistische Signifikanztests — "
-            "zeige globale Grundgesamtheit."
-        )
-    res = evaluate_hypotheses(filtered_mart, year=year, subject_code=subject.upper())
-    res["filter_note"] = filter_note
-    return res
-
-
-def build_drilldown_payload(
-    year: int = 2025,
-    subject: str = "COMP",
-    gender: str = "both",
-    region: str = "ALL",
-    income: str = "ALL",
-    group: str = "ALL",
-) -> Dict[str, Any]:
-    ensure_loaded()
-    subj = subject.upper()
-    metric_col = _gender_column(gender)
-
-    merged = (
-        WH.fact_pisa[WH.fact_pisa["subject_code"] == subj]
-        .merge(WH.dim_country, on="iso3", how="left")
-        .merge(
-            WH.fact_macro[["iso3", "year", "gdp_per_capita_ppp", "edu_exp_pct_gdp", "hdi", "gini_index"]],
-            on=["iso3", "year"],
-            how="left",
-        )
-        .merge(
-            WH.fact_ai[["iso3", "ai_adoption_pct", "eu_stud_ai_edu", "shadow_ai_gap_pp", "ai_pubs_per_mio"]],
-            on="iso3",
-            how="left",
-        )
-    )
-
-    effective_year = year
-    if merged[merged["year"] == year][metric_col].notna().sum() == 0:
-        effective_year = 2025
-
-    df = _filter_countries(merged[merged["year"] == effective_year], region=region, income=income, group=group)
-    df = df.dropna(subset=[metric_col]).sort_values(metric_col, ascending=False)
-
-    by_region = (
-        df.groupby("region_de", as_index=False)
-        .agg(
-            countries=("iso3", "count"),
-            avg_score=(metric_col, "mean"),
-            avg_ai_adoption=("ai_adoption_pct", "mean"),
-        )
-        .sort_values("avg_score", ascending=False)
-    )
-
-    box_by_region = []
-    for reg, grp in df.groupby("region_de"):
-        box_by_region.append(
-            {
-                "region": reg,
-                "scores": [round(float(v), 1) for v in grp[metric_col].tolist()],
-                "countries": grp["country_name_de"].tolist(),
-                "mean": round(float(grp[metric_col].mean()), 1),
-            }
-        )
-    box_by_region.sort(key=lambda x: x["mean"], reverse=True)
-
-    hierarchy = [
-        {
-            "iso3": r.iso3,
-            "country": r.country_name_de,
-            "region": r.region_de,
-            "income": r.income_level_de,
-            "is_oecd": int(r.is_oecd),
-            "score": clean_val(getattr(r, metric_col)),
-            "delta_2022": clean_val(r.delta_vs_2022),
-            "ai_adoption": clean_val(r.ai_adoption_pct),
-            "stud_ai_edu": clean_val(r.eu_stud_ai_edu),
-            "shadow_gap": clean_val(r.shadow_ai_gap_pp),
-            "ai_pubs_pm": clean_val(r.ai_pubs_per_mio),
-            "gdp": clean_val(r.gdp_per_capita_ppp),
-            "hdi": clean_val(r.hdi),
-        }
-        for r in df.itertuples()
-    ]
-
-    return {
-        "effective_year": effective_year,
-        "subject": subj,
-        "gender": gender,
-        "by_region": [
-            {k: clean_val(v) if isinstance(v, (float, np.floating, int, np.integer)) else v for k, v in row.items()}
-            for row in by_region.to_dict("records")
-        ],
-        "box_by_region": box_by_region,
-        "countries": hierarchy,
-    }
-
-
-def build_compare_payload(
-    countries: str = "DEU,CHE,AUT,EST,SGP,KOR",
-    subject: str = "COMP",
-) -> Dict[str, Any]:
-    ensure_loaded()
-    iso_list = [c.strip().upper() for c in countries.split(",") if c.strip()][:8]
-    subj = subject.upper()
-    std_years = [2000, 2003, 2006, 2009, 2012, 2015, 2018, 2022, 2025]
-
-    sub_fact = WH.fact_pisa[
-        (WH.fact_pisa["iso3"].isin(iso_list)) & (WH.fact_pisa["year"].isin(std_years))
-    ].merge(WH.dim_country[["iso3", "country_name_de", "region_de", "is_oecd"]], on="iso3", how="left")
-
-    trajectories = []
-    for iso in iso_list:
-        g = sub_fact[(sub_fact["iso3"] == iso) & (sub_fact["subject_code"] == subj)].sort_values("year")
-        if len(g) == 0:
-            continue
-        trajectories.append(
-            {
-                "iso3": iso,
-                "name": g.iloc[0]["country_name_de"],
-                "years": g["year"].astype(int).tolist(),
-                "scores": [clean_val(v) for v in g["score_both"].tolist()],
-            }
-        )
-
-    profiles = []
-    for iso in iso_list:
-        m = WH.mart_wide[WH.mart_wide["iso3"] == iso].sort_values("year")
-        if len(m) == 0:
-            continue
-        latest = m.iloc[-1]
-        p28 = WH.fact_pred[(WH.fact_pred["iso3"] == iso) & (WH.fact_pred["subject_code"] == "COMP")]
-        pred_2028 = clean_val(p28.iloc[0]["predicted_2028"]) if len(p28) else None
-        profiles.append(
-            {
-                "iso3": iso,
-                "name": latest["country_name_de"],
-                "region": latest["region_de"],
-                "latest_year": int(latest["year"]),
-                "is_oecd": int(latest["is_oecd"]),
-                "score_comp": clean_val(latest["score_comp"]),
-                "score_math": clean_val(latest["score_math"]),
-                "score_read": clean_val(latest["score_read"]),
-                "score_scie": clean_val(latest["score_scie"]),
-                "delta2022_comp": clean_val(latest["delta2022_comp"]),
-                "ai_adoption": clean_val(latest["ai_adoption_pct"]),
-                "stud_ai_edu": clean_val(latest["eu_stud_ai_edu"]),
-                "shadow_gap": clean_val(latest["shadow_ai_gap_pp"]),
-                "ai_pubs_pm": clean_val(latest["ai_pubs_per_mio"]),
-                "gdp": clean_val(latest["gdp_per_capita_ppp"]),
-                "edu_exp": clean_val(latest["edu_exp_pct_gdp"]),
-                "hdi": clean_val(latest["hdi"]),
-                "predicted_2028": pred_2028,
-            }
-        )
-
-    return {"subject": subj, "trajectories": trajectories, "profiles": profiles}
-
-
-def build_predictions_payload(
-    subject: str = "COMP",
-    region: str = "ALL",
-    income: str = "ALL",
-    group: str = "ALL",
-    focus_iso3: str = "DEU",
-) -> Dict[str, Any]:
-    ensure_loaded()
-    subj = subject.upper()
-    iso = focus_iso3.upper()
-
-    preds = WH.fact_pred[WH.fact_pred["subject_code"] == subj].merge(WH.dim_country, on="iso3", how="left")
-    preds = _filter_countries(preds, region=region, income=income, group=group)
-    preds = preds.sort_values("predicted_2028", ascending=False)
-
-    hist = (
-        WH.fact_pisa[
-            (WH.fact_pisa["iso3"] == iso)
-            & (WH.fact_pisa["subject_code"] == subj)
-            & (WH.fact_pisa["year"] != 2017)
-        ]
-        .sort_values("year")
-    )
-    focus_pred_row = WH.fact_pred[(WH.fact_pred["iso3"] == iso) & (WH.fact_pred["subject_code"] == subj)]
-    focus_meta = WH.dim_country[WH.dim_country["iso3"] == iso]
-    focus_name = focus_meta.iloc[0]["country_name_de"] if len(focus_meta) else iso
-
-    m_iso = WH.mart_wide[WH.mart_wide["iso3"] == iso].sort_values("year")
-    medians = WH.ml_summary.get("structural_model", {}).get("feature_medians", {})
-    if len(m_iso):
-        lr = m_iso.iloc[-1]
-        scol = f"score_{subj.lower()}"
-        whatif_defaults = {
-            "iso3": iso,
-            "country_name": focus_name,
-            "actual_score": clean_val(lr.get(scol)),
-            "gdp_per_capita_ppp": clean_val(lr["gdp_per_capita_ppp"]) or 45000.0,
-            "hdi": clean_val(lr["hdi"]) or round(medians.get("hdi", 0.85), 3),
-            "ai_adoption_pct": clean_val(lr["ai_adoption_pct"]) or round(medians.get("ai_adoption_pct", 24.0), 1),
-            "ai_pubs_per_mio": clean_val(lr["ai_pubs_per_mio"]) or 120.0,
-            "edu_exp_pct_gdp": clean_val(lr["edu_exp_pct_gdp"]) or round(medians.get("edu_exp_pct_gdp", 4.5), 2),
-            "gini_index": clean_val(lr["gini_index"]) or round(medians.get("gini_index", 33.0), 1),
-            "internet_users_pct": clean_val(lr["internet_users_pct"]) or round(medians.get("internet_users_pct", 88.0), 1),
-            "is_oecd": int(lr["is_oecd"]),
-        }
-    else:
-        whatif_defaults = {
-            "iso3": iso, "country_name": focus_name, "actual_score": 480.0,
-            "gdp_per_capita_ppp": 45000.0, "hdi": 0.90, "ai_adoption_pct": 28.0,
-            "ai_pubs_per_mio": 150.0, "edu_exp_pct_gdp": 4.8, "gini_index": 32.0,
-            "internet_users_pct": 90.0, "is_oecd": 1,
-        }
-
-    focus_forecast = None
-    if len(focus_pred_row):
-        fp = focus_pred_row.iloc[0]
-        focus_forecast = {
-            "iso3": iso,
-            "country_name": focus_name,
-            "hist_years": hist["year"].astype(int).tolist(),
-            "hist_scores": [clean_val(v) for v in hist["score_both"].tolist()],
-            "predicted_2025_wf": clean_val(fp["predicted_2025_wf"]),
-            "predicted_2028": clean_val(fp["predicted_2028"]),
-            "ci_low_2028": clean_val(fp["ci_low_2028"]),
-            "ci_high_2028": clean_val(fp["ci_high_2028"]),
-            "delta_vs_latest": clean_val(fp["delta_vs_latest"]),
-            "base_year": int(fp["base_year"]),
-            "actual_latest": clean_val(fp["actual_latest"]),
-        }
-
-    def _pack(frame: pd.DataFrame) -> List[Dict[str, Any]]:
-        return [
-            {
-                "iso3": r.iso3,
-                "country": r.country_name_de,
-                "region": r.region_de,
-                "is_oecd": int(r.is_oecd),
-                "base_year": int(r.base_year),
-                "actual_latest": clean_val(r.actual_latest),
-                "predicted_2028": clean_val(r.predicted_2028),
-                "ci_low_2028": clean_val(r.ci_low_2028),
-                "ci_high_2028": clean_val(r.ci_high_2028),
-                "delta_vs_latest": clean_val(r.delta_vs_latest),
-            }
-            for r in frame.itertuples()
-        ]
-
-    return {
-        "subject": subj,
-        "ml_summary": WH.ml_summary,
-        "focus_forecast": focus_forecast,
-        "whatif_defaults": whatif_defaults,
-        "forecasts": _pack(preds),
-        "top_risers": _pack(preds.nlargest(8, "delta_vs_latest")),
-        "top_fallers": _pack(preds.nsmallest(8, "delta_vs_latest")),
-    }
-
-
-def run_whatif_simulation(body: Dict[str, Any]) -> Dict[str, Any]:
-    ensure_loaded()
-    iso = str(body.get("iso3", "DEU")).upper()
-    subj = str(body.get("subject", "COMP")).upper()
-    scol = f"score_{subj.lower()}"
-
-    def _bounded(key: str, default: float, lo: float, hi: float) -> float:
-        val = float(body.get(key, default))
-        if val < lo or val > hi:
-            raise ValueError(f"Parameter '{key}' muss zwischen {lo} und {hi} liegen.")
-        return val
-
-    gdp = _bounded("gdp_per_capita_ppp", 45000.0, 1000.0, 200000.0)
-    hdi = _bounded("hdi", 0.90, 0.35, 0.99)
-    ai_adopt = _bounded("ai_adoption_pct", 28.0, 1.0, 90.0)
-    ai_pubs = _bounded("ai_pubs_per_mio", 150.0, 1.0, 900.0)
-    edu_exp = _bounded("edu_exp_pct_gdp", 4.8, 1.0, 12.0)
-    gini = _bounded("gini_index", 32.0, 20.0, 65.0)
-    net = _bounded("internet_users_pct", 90.0, 5.0, 100.0)
-    is_oecd = int(body.get("is_oecd", 1))
-    if is_oecd not in (0, 1):
-        raise ValueError("Parameter 'is_oecd' muss 0 oder 1 sein.")
-
-    m_iso = WH.mart_wide[WH.mart_wide["iso3"] == iso].sort_values("year")
-    medians = WH.ml_summary.get("structural_model", {}).get("feature_medians", {})
-    if len(m_iso):
-        lr = m_iso.iloc[-1]
-        baseline = {
-            "actual_score": float(lr[scol]) if pd.notna(lr.get(scol)) else None,
-            "gdp_per_capita_ppp": float(lr["gdp_per_capita_ppp"]) if pd.notna(lr["gdp_per_capita_ppp"]) else 45000.0,
-            "hdi": float(lr["hdi"]) if pd.notna(lr["hdi"]) else medians.get("hdi", 0.85),
-            "ai_adoption_pct": float(lr["ai_adoption_pct"]) if pd.notna(lr["ai_adoption_pct"]) else medians.get("ai_adoption_pct", 24.0),
-            "ai_pubs_per_mio": float(lr["ai_pubs_per_mio"]) if pd.notna(lr["ai_pubs_per_mio"]) else 120.0,
-            "edu_exp_pct_gdp": float(lr["edu_exp_pct_gdp"]) if pd.notna(lr["edu_exp_pct_gdp"]) else medians.get("edu_exp_pct_gdp", 4.5),
-            "gini_index": float(lr["gini_index"]) if pd.notna(lr["gini_index"]) else medians.get("gini_index", 33.0),
-            "internet_users_pct": float(lr["internet_users_pct"]) if pd.notna(lr["internet_users_pct"]) else medians.get("internet_users_pct", 88.0),
-            "is_oecd": int(lr["is_oecd"]),
-            "year": 2025,
-        }
-    else:
-        baseline = {
-            "actual_score": None,
-            "gdp_per_capita_ppp": gdp, "hdi": hdi, "ai_adoption_pct": ai_adopt,
-            "ai_pubs_per_mio": ai_pubs, "edu_exp_pct_gdp": edu_exp,
-            "gini_index": gini, "internet_users_pct": net, "is_oecd": is_oecd, "year": 2025,
-        }
-
-    overrides = {
-        "gdp_per_capita_ppp": gdp,
-        "hdi": hdi,
-        "ai_adoption_pct": ai_adopt,
-        "ai_pubs_per_mio": ai_pubs,
-        "edu_exp_pct_gdp": edu_exp,
-        "gini_index": gini,
-        "internet_users_pct": net,
-        "is_oecd": is_oecd,
-        "year": 2025,
-    }
-
-    scores_2025 = WH.mart_wide[WH.mart_wide["year"] == 2025][scol].dropna().tolist()
-    return predict_what_if(
-        bundle=WH.ml_bundle,
-        baseline_row=baseline,
-        overrides=overrides,
-        subject_code=subj,
-        all_2025_scores=scores_2025,
-    )
-
-
-def build_data_model_payload() -> Dict[str, Any]:
-    ensure_loaded()
-    # Row counts verified directly via Django ORM models
-    schema_tables = [
-        {"name": "dim_country", "role": "Dimension (Django ORM)", "rows": DimCountry.objects.count(), "columns": list(WH.dim_country.columns)},
-        {"name": "dim_year", "role": "Dimension (Django ORM)", "rows": DimYear.objects.count(), "columns": list(WH.dim_year.columns)},
-        {"name": "dim_subject", "role": "Dimension (Django ORM)", "rows": DimSubject.objects.count(), "columns": list(WH.dim_subject.columns)},
-        {"name": "fact_pisa_scores", "role": "Fact (Django ORM)", "rows": FactPisaScore.objects.count(), "columns": list(WH.fact_pisa.columns)},
-        {"name": "fact_ai_education", "role": "Fact KI (Django ORM)", "rows": FactAiEducation.objects.count(), "columns": list(WH.fact_ai.columns)},
-        {"name": "fact_macro_indicators", "role": "Fact (Django ORM)", "rows": FactMacroIndicator.objects.count(), "columns": list(WH.fact_macro.columns)},
-        {"name": "fact_covid_closures", "role": "Fact (Django ORM)", "rows": FactCovidClosure.objects.count(), "columns": list(WH.fact_covid.columns)},
-        {"name": "fact_predictions", "role": "Fact ML (Django ORM)", "rows": FactPrediction.objects.count(), "columns": list(WH.fact_pred.columns)},
-    ]
-
-    heterogeneous_sources = [
-        {
-            "id": "Q1", "name": "OECD PISA Leistungsdaten (2000–2025)",
-            "provider": "OECD / Our World in Data",
-            "format": "CSV (9 Dateien)",
-            "granularity": "Land × Zyklus × Fach × Geschlecht (inkl. Prä-KI 2022 → KI-Ära 2025)",
-        },
-        {
-            "id": "Q2", "name": "Eurostat GenAI in Bildung & Gesellschaft (2025)",
-            "provider": "Eurostat Official API (isoc_ai_iaiu)",
-            "format": "REST API (JSON-STAT 2.0)",
-            "granularity": "37 europ. Länder: Lernende (STUD), Formale Bildung, Schatten-KI & Bildungsgraben",
-        },
-        {
-            "id": "Q3", "name": "Microsoft AI Diffusion Report H2 2025",
-            "provider": "Microsoft AI Economy Institute / Stanford HAI",
-            "format": "REST API (JSON)",
-            "granularity": "147 Länder: Globale GenAI-Adoption %, KI-Fachkräfte %, KI-Forscher %",
-        },
-        {
-            "id": "Q4", "name": "KI-Forschungspublikationen (2010–2024)",
-            "provider": "Stanford AI Index / CSET (via OWID)",
-            "format": "CSV",
-            "granularity": "180+ Länder: Jährliche KI-Publikationen (normiert pro Mio. Einw. & Wachstum)",
-        },
-        {
-            "id": "Q5", "name": "World Bank Makro- & Bildungsfinanzierung",
-            "provider": "World Bank Open Data API v2",
-            "format": "REST API (JSON)",
-            "granularity": "6 Indikatoren (BIP PPP, Bildungsausgaben % BIP/Staat, Internet %, Gini, Bev.)",
-        },
-        {
-            "id": "Q6", "name": "World Bank Länder- & Regionsklassifikation",
-            "provider": "World Bank Country API v2",
-            "format": "REST API (XML)",
-            "granularity": "Länder-Stammdaten (Weltregion, Einkommensgruppe, Koordinaten, OECD/EU/DACH)",
-        },
-        {
-            "id": "Q7", "name": "COVID-19 Schulschließungen & UNDP HDI",
-            "provider": "Oxford OxCGRT & UNDP (via OWID)",
-            "format": "Zeitreihen-CSV & CSV",
-            "granularity": "Kontrollvariablen (Schulschließungswochen 2020–22 & Human Development Index)",
-        },
-    ]
-
-    return {
-        "schema_tables": schema_tables,
-        "heterogeneous_sources": heterogeneous_sources,
-        "etl_audit": WH.etl_audit,
-    }
-
-
-def build_table_preview_payload(table_name: str, limit: int = 40) -> Dict[str, Any]:
-    ensure_loaded()
-    if table_name not in ALLOWED_TABLES:
-        raise ValueError(f"Unknown table '{table_name}'")
-    limit = max(5, min(200, int(limit)))
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        total = int(pd.read_sql(f"SELECT COUNT(*) AS c FROM {table_name}", conn).iloc[0]["c"])
-        df = pd.read_sql(f"SELECT * FROM {table_name} LIMIT {limit}", conn)
-    finally:
-        conn.close()
-
-    rows = [{k: clean_val(v) for k, v in rec.items()} for rec in df.to_dict("records")]
-    return {"table": table_name, "total_rows": total, "columns": list(df.columns), "rows": rows}
